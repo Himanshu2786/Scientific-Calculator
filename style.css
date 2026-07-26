@@ -1,0 +1,663 @@
+@import url('https://fonts.googleapis.com/css2?family=VT323&family=Open+Sans:wght@400;600;700&display=swap');
+
+:root {
+    --bg-base: #07090d;
+    --bg-panel: #11141b;
+    --border-color: #1f2937;
+    --text-main: #f3f4f6;
+    --text-muted: #9ca3af;
+    --accent-blue: #3b82f6;
+    --accent-cyan: #00f0ff;
+    --accent-red: #ff2a55;
+    --accent-yellow: #ffcc00; 
+
+    --cyan-bloom: 0 0 15px rgba(0, 240, 255, 0.6), 0 0 30px rgba(0, 240, 255, 0.3);
+    --red-bloom: 0 0 15px rgba(255, 42, 85, 0.6);
+}
+
+/* --- CALCULATOR DISPLAY TEXT CURSOR GLOW --- */
+.screen-input {
+    caret-color: var(--accent-cyan);
+    /* Injects a high-fidelity neon backdrop drop-shadow to the text cursor */
+    text-shadow: 0 0 8px var(--accent-cyan), 0 0 15px rgba(0, 229, 255, 0.6);
+    transition: text-shadow 0.2s ease;
+}
+
+/* --- WINUI MOUSE REVEAL HOVER GLOW LAYER --- */
+.winui-reveal {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+/* Create the reactive light layer behind the button text elements */
+.winui-reveal::before {
+    content: "";
+    position: absolute;
+    
+    /* 1. OPTIMIZED: Replaced left/top with fixed anchors to kill lag */
+    left: 0;
+    top: 0;
+    width: var(--glow-size, 500px);
+    height: var(--glow-size, 500px);
+    
+    /* 2. OPTIMIZED: The GPU now handles the movement, making it butter-smooth */
+    transform: translate(calc(var(--x, -1000px) - 50%), calc(var(--y, -1000px) - 50%));
+    
+    /* Fixed the 2290 typo */
+    background: radial-gradient(circle, var(--glow-color, rgba(0, 229, 255, 0.25)) 0%, transparent 0%);
+    border-radius: 500%; 
+    z-index: 1;
+    pointer-events: none;
+    transition: opacity 0.0s ease;
+    
+    /* 3. OPTIMIZED: Forces hardware acceleration on mobile */
+    will-change: transform; 
+}
+
+/* Ensure the display text remains clean and completely legible over the glow background layer */
+.winui-reveal span {
+    position: relative;
+    z-index: 2;
+}
+
+* { 
+    box-sizing: border-box; 
+    margin: 0; 
+    padding: 0; 
+    user-select: none; 
+    scrollbar-width: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+}
+*::-webkit-scrollbar { display: none; }
+
+html, body {
+    width: 100%;
+    min-height: 100%;
+    overflow-x: hidden; /* Keeps horizontal scrolling locked */
+    overflow-y: auto;   /* Unlocks vertical scrolling! */
+    /* position: fixed; removed to allow the page to scroll natively */
+}
+
+body {
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+
+    background: radial-gradient(circle at top left, rgba(0, 240, 255, 0.15), transparent 35%), 
+                radial-gradient(circle at bottom right, rgba(47, 129, 247, 0.15), transparent 35%), 
+                linear-gradient(135deg, #081224 0%, #050a14 50%, #030509 100%);
+
+    font-family: 'Open Sans', sans-serif; 
+    color: var(--text-main); 
+    transition: background 0.4s ease;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* Light Mode Theme Hook */
+body.light-mode {
+    background: radial-gradient(circle at top left, rgba(200, 210, 220, 0.4), transparent 35%),
+                radial-gradient(circle at bottom right, rgba(203, 213, 225, 0.4), transparent 35%),
+                linear-gradient(135deg, #eef2f5, #dbe4ed);
+    --text-main: #2d3436; 
+    --text-muted: #636e72; 
+    --accent-cyan: #0984e3; 
+    --accent-yellow: #2ed573;
+    --border-color: rgba(0, 0, 0, 0.08);
+}
+
+body.light-mode .calculator { 
+    background: rgba(241, 245, 249, 0.85); 
+    backdrop-filter: blur(20px);
+    border-color: rgba(255, 255, 255, 0.6); 
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    --glow-color: rgba(9, 132, 227, 0.15); 
+}
+
+body.light-mode .screen-bezel { 
+    background: linear-gradient(135deg, #cbd5e1 0%, #b8c5d6 100%); 
+    border-color: #94a3b8; 
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.15), 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+body.light-mode .screen { 
+    background: #e2e8f0;
+    color: #1e293b; 
+    border-color: #cbd5e1; 
+    text-shadow: none; 
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+body.light-mode .btn-ctrl { --bg-btn: #cbd5e1; color: #1e293b; }
+body.light-mode .btn-sci { --bg-btn: rgba(255, 255, 255, 0.7); color: #334155; }
+body.light-mode .btn-num { --bg-btn: #ffffff; color: #0f172a; }
+body.light-mode .btn-op { --bg-btn: #e2e8f0; color: #0984e3; }
+body.light-mode .btn-pink { --bg-btn: #ea4536; color: #ffffff; --glow-color: rgba(234, 69, 54, 0.3); }
+
+body.light-mode button { 
+    box-shadow: 0 3px 0 #b8c5d6, 0 3px 6px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.8); 
+    transition: transform 0.05s ease, box-shadow 0.05s ease;
+}
+
+body.light-mode button:active { 
+    transform: translateY(3px); 
+    box-shadow: 0 0 0 transparent, inset 0 1px 2px rgba(0, 0, 0, 0.1); 
+}
+
+body.light-mode .theme-switch { background: #e2e8f0; border-color: rgba(0, 0, 0, 0.05); }
+
+/* Common Structural Layout */
+.theme-switch { cursor: pointer; font-size: 16px; background: #1f2937; padding: 4px 8px; border-radius: 12px; border: 1px solid var(--border-color); }
+.winui-reveal { position: relative; overflow: hidden; isolation: isolate; border-radius: var(--br, 8px); }
+.winui-reveal::after {
+    content: ""; 
+    position: absolute; inset: 0; border-radius: inherit; z-index: 11; padding: 1.5px;
+    background: radial-gradient(var(--glow-size, 65px) circle at var(--x, -1000px) var(--y, -1000px), var(--glow-color, rgba(0, 229, 255, 0.8)), transparent 100%);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
+}
+
+.app-wrapper { 
+    display: flex; 
+    gap: 20px; 
+    align-items: center; 
+    justify-content: center; 
+    width: 100%;
+    min-height: 100vh; /* Ensures it covers the screen vertically */
+    height: auto;      /* Allows it to stretch taller than the screen if needed */
+    padding: 20px 10px; /* Slight extra padding so it doesn't hug the very top/bottom edges */
+}
+
+.calculator {
+    width: 100%; 
+    max-width: 350px; 
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    border-radius: 20px; 
+    padding: 14px 12px;
+    background: rgba(17, 20, 27, 0.5);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    position: relative;
+}
+
+button { touch-action: manipulation; }
+
+.menu-btn { position: absolute; top: 16px; left: 16px; cursor: pointer; font-size: 26px; color: var(--accent-cyan); z-index: 20; line-height: 1; transition: transform 0.2s; }
+
+.brand-container { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 8px; padding: 0 4px; padding-left: 32px; }
+.brand { font-size: 1.1rem; font-weight: 800; letter-spacing: 2px; text-shadow: 0 2px 10px rgba(0,0,0,0.8); }
+.brand-right { display: flex; align-items: center; gap: 10px; }
+.model { color: var(--accent-cyan); font-size: 0.8rem; font-weight: 700; letter-spacing: 1px; }
+.svpam { text-align: center; color: var(--text-muted); font-style: italic; font-weight: 700; font-size: 0.75rem; letter-spacing: 3px; margin-bottom: 8px; }
+
+.screen-bezel { background: #05070b; padding: 6px; border-radius: 10px; margin-bottom: 12px; border: 1px solid var(--border-color); box-shadow: inset 0 5px 15px rgba(0,0,0,0.8); }
+.screen { background: #09121a; min-height: 70px; height: auto; border-radius: 5px; padding: 8px; display: flex; flex-direction: column; justify-content: flex-start; border: 1px solid rgba(0, 229, 255, 0.15); font-family: 'VT323', monospace; color: var(--accent-cyan); }
+
+/* Visual indicator when the screen input is selected/focused */
+.screen-input:focus {
+    color: var(--accent-cyan);
+    text-shadow: 0 0 10px var(--accent-cyan);
+    background: rgba(0, 229, 255, 0.03);
+    border-radius: 4px;
+}
+
+/* Optional: Make the outer screen box glow slightly when its inner input is focused */
+.screen:focus-within {
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.9), inset 0 2px 8px rgba(0,0,0,0.6);
+}
+
+.indicators { display: flex; gap: 10px; font-size: 13px; height: 14px; margin-bottom: 2px; }
+.result { font-size: 24px; text-align: right; font-weight: bold; min-height: 26px; white-space: pre-wrap; word-break: break-all; overflow-wrap: anywhere; line-height: 1.2; }
+
+.keypad { display: flex; flex-direction: column; gap: 8px; flex: 1; justify-content: space-between; }
+.row { display: flex; justify-content: space-between; gap: 6px; align-items: flex-end; }
+.key-wrapper { display: flex; flex-direction: column; align-items: center; flex: 1; position: relative; }
+
+.labels { display: flex; justify-content: space-between; width: 100%; font-size: 8px; font-weight: 700; margin-bottom: 2px; padding: 0 2px; color: var(--text-muted); white-space: nowrap; }
+.label-shift { color: var(--accent-yellow); } .label-alpha { color: var(--accent-red); } 
+
+button {
+    width: 100%; border: none; cursor: pointer; font-family: 'Open Sans', sans-serif; font-weight: 700;
+    background: var(--bg-btn); color: var(--text-btn, var(--text-main)); box-shadow: 0 3px 6px rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,255,0.05);
+    --glow-size: 45px; --glow-color: rgba(0, 229, 255, 0.9);
+    display: flex; justify-content: center; align-items: center;
+}
+button:active { 
+    /* 1. The Physical Pop: Compresses the button instantly */
+    transform: scale(0.92) !important; 
+    
+    /* 2. The Flash: Injects a neon flare behind the button and darkens the face slightly to simulate a physical push */
+    box-shadow: 0 0 25px var(--accent-cyan), inset 0 3px 8px rgba(0,0,0,0.6) !important; 
+    
+    /* 3. The Speed: Near-zero transition ensures it feels instantaneous on phones */
+    transition: transform 0.03s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.03s ease !important; 
+}
+/* Ensure the Shift key flashes yellow instead of cyan */
+button#btn-shift:active {
+    box-shadow: 0 0 25px var(--accent-yellow), inset 0 3px 8px rgba(0,0,0,0.6) !important; 
+}
+
+/* Ensure the Alpha/Pink keys flash red */
+.btn-pink:active {
+    box-shadow: 0 0 25px var(--accent-red), inset 0 3px 8px rgba(0,0,0,0.6) !important; 
+}
+
+.btn-ctrl { --bg-btn: rgba(28, 34, 45, 0.9); --br: 16px; height: 32px; font-size: 12px; }
+.btn-ctrl.active-tool { background: var(--accent-red); color: white; border: 1px solid white; }
+.btn-sci { --bg-btn: rgba(28, 34, 45, 0.9);; --br: 6px; height: 30px; font-size: 12px; }
+.btn-num { --bg-btn: rgba(42, 48, 60, 0.95);--br: 6px; height: 38px; font-size: 16px; }
+.btn-op { --bg-btn: rgba(255, 255, 255, 0.05); --br: 6px; height: 38px; font-size: 16px; --text-btn: var(--accent-cyan); }
+.btn-pink { --bg-btn: var(--accent-red); --br: 6px; height: 38px; font-size: 14px; --glow-color: rgba(255,100,100,0.9); }
+
+button {
+    border-top: 1px solid rgba(255, 255, 255, 0.25) !important;
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.6), inset 0 2px 2px rgba(255, 255, 255, 0.08) !important;
+}
+
+.d-pad-container { position: relative; top: 10px; width: 100px; height: 72px; background: #0b0f15; border-radius: 36px; margin: 0 2px; box-shadow: inset 0 4px 8px rgba(0,0,0,0.5); }
+.d-pad-btn { position: absolute; font-size: 14px; width: 32px; height: 32px; --br: 50%; --bg-btn: #141a24; box-shadow: 0 2px 4px rgba(0,0,0,0.6); color: #ffffff; }
+.d-up { top: 2px; left: 35px; } 
+.d-down { bottom: 2px; left: 35px; } 
+.d-left { left: 3px; top: 21px; } 
+.d-right { right: 3px; top: 21px; }
+
+
+/* --- HOLOGRAM OVERLAY & BUTTONS --- */
+.hologram-container {
+    position: absolute;
+    
+    /* Horizontal Responsiveness */
+    left: 10px;
+    width: calc(100% - 20px); /* Automatically fills the screen while keeping a perfect 10px margin on both sides */
+    
+    /* Vertical Responsiveness */
+    top: 244px; /* Keeps it perfectly positioned below the screen bezel */
+    bottom: 15px; /* Anchors the bottom of the graph to the bottom of the calculator */
+    height: 270px; /* Allows the height to stretch and squash dynamically based on the device's screen */
+    
+    /* Visuals (Unchanged) */
+    background: rgba(5, 7, 11, 0.95);
+    border: 1px solid var(--accent-cyan);
+    border-radius: 10px;
+    z-index: 100;
+    box-shadow: 0 0 30px rgba(0, 229, 255, 0.3);
+    backdrop-filter: blur(500px);
+    display: none;
+    overflow: hidden;
+}
+
+#hologram {
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: auto !important;
+    touch-action: none; 
+}
+
+.holo-btn {
+    position: absolute;
+    top: 8px;
+    background: rgba(0, 229, 255, 0.1);
+    color: var(--accent-cyan);
+    border: 1px solid var(--accent-cyan);
+    border-radius: 4px;
+    font-family: 'Open Sans', sans-serif;
+    font-weight: 700;
+    font-size: 10px;
+    cursor: pointer;
+    z-index: 10;
+    padding: 4px 8px;
+    transition: all 0.2s;
+}
+
+.holo-btn:active { background: var(--accent-cyan); color: #000; }
+.holo-marking { left: 8px; width: 80px; }
+
+.holo-close { 
+    right: 8px; 
+    width: 30px;
+    font-size: 12px; 
+    padding: 2px 8px; 
+    color: var(--accent-red); 
+    border-color: var(--accent-red); 
+    background: rgba(239, 68, 68, 0.1); 
+}
+.holo-close:active { background: var(--accent-red); color: #fff; }
+
+.decode-panel { width: 290px; padding: 15px; background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 20px; display: none; font-family: 'VT323', monospace; color: var(--accent-cyan); height: 100%; max-height: 90vh; overflow-y: auto; }
+.decode-header { font-size: 1.1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; margin-bottom: 12px; }
+.step { margin-bottom: 8px; font-size: 1rem; }
+
+.sidebar { 
+    position: fixed; left: -100%; top: 0; width: 85%; max-width: 320px; height: 100vh;
+    background: #0f1219; border-right: 1px solid var(--border-color);
+    padding: 20px; z-index: 1000; transition: left 0.3s cubic-bezier(0.1, 0.9, 0.2, 1); color: var(--text-main);
+    display: flex; flex-direction: column; box-shadow: 20px 0 50px rgba(0,0,0,0.5);
+}
+.sidebar.open { left: 0; }
+.close-btn { position: absolute; top: 15px; right: 20px; font-size: 30px; cursor: pointer; color: var(--text-muted); line-height: 1; }
+
+.profile-section { display: flex; flex-direction: column; align-items: center; margin-bottom: 20px; text-align: center; margin-top: 10px; }
+.profile-img { width: 70px; height: 70px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-cyan); margin-bottom: 10px; }
+.profile-name { font-size: 1rem; font-weight: 700; letter-spacing: 1px; }
+.profile-email { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+
+.sidebar-tabs { display: flex; border-bottom: 1px solid #1f2937; margin-bottom: 15px; }
+.tab { flex: 1; text-align: center; padding: 10px 0; cursor: pointer; font-size: 0.85rem; font-weight: 700; color: var(--text-muted); border-bottom: 2px solid transparent; }
+.tab.active { color: var(--accent-cyan); border-bottom-color: var(--accent-cyan); }
+
+.tab-content { display: none; flex: 1; overflow-y: auto; padding-right: 5px; -webkit-overflow-scrolling: touch; }
+.tab-content.active-content { display: block; }
+
+.btn-side { width: 100%; margin-bottom: 10px; padding: 10px; background: var(--accent-blue); color: white; border: none; border-radius: 5px; font-weight: 600; font-family: 'Open Sans', sans-serif;}
+.btn-side.red { background: var(--accent-red); }
+
+.history-list-cards { display: flex; flex-direction: column; gap: 12px; }
+.history-card { background: #141a24; border: 1px solid var(--border-color); border-radius: 12px; padding: 16px; padding-top: 24px; position: relative; width: 100%; }
+.history-item-text { font-family: 'VT323', monospace; font-size: 1rem; margin-bottom: 10px; }
+
+.btn-select { width: 100%; height: 38px; border-radius: 8px; background: #1f2937; color: var(--text-main); font-weight: 700; }
+.recent-badge { position: absolute; top: 5px; right: 5px; font-size: 0.6rem; font-weight: 800; color: var(--accent-cyan); background: rgba(0, 229, 255, 0.1); padding: 1px 4px; border-radius: 4px; }
+
+.screen-input { width: 100%; background: transparent; border: none; outline: none; color: var(--accent-cyan); font-family: 'VT323', monospace; font-size: 18px; caret-color: var(--accent-cyan); }
+
+/* User Guide adjustments */
+.guide-container { display: flex; flex-direction: column; gap: 15px; font-family: 'Open Sans', sans-serif; color: var(--text-main); }
+.guide-section-title { font-size: 0.85rem; font-weight: 800; letter-spacing: 1px; color: var(--accent-cyan); text-transform: uppercase; border-left: 3px solid var(--accent-cyan); padding-left: 6px; }
+.guide-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; background: rgba(20, 26, 36, 0.6); border-radius: 8px; overflow: hidden; border: 1px solid var(--border-color); }
+.guide-table th, .guide-table td { padding: 6px 10px; text-align: left; }
+.guide-table th { background: rgba(31, 41, 55, 0.8); font-weight: 700; }
+.guide-grid { display: flex; flex-direction: column; gap: 8px; }
+.guide-card { background: rgba(20, 26, 36, 0.5); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 10px; }
+.guide-card-title { font-weight: 700; font-size: 0.8rem; }
+.guide-card-desc { font-size: 0.75rem; color: var(--text-muted); line-height: 1.3; }
+
+/* Responsive Adjustments for Mid-size screens and Landscape Views */
+@media (min-width: 768px) {
+    .calculator { padding: 20px 16px; max-width: 430px; }
+    .btn-ctrl { height: 36px; }
+    .btn-sci { height: 34px; }
+    .btn-num, .btn-op, .btn-pink { height: 42px; }
+    .screen { min-height: 80px; }
+}
+
+/* --- FORCE HIDE FULLSCREEN ON DESKTOP/LAPTOP --- */
+@media (min-width: 768px) {
+    #fs-btn, .fullscreen-btn {
+        display: none !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+        width: 0 !important;
+        height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+}
+
+
+/* Desktop / mouse-pointer viewport: give the app breathing room and keep it centered */
+@media (min-width: 1024px) and (pointer: fine) {
+    .app-wrapper { gap: 32px; }
+    .calculator { box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45); }
+    button:hover { filter: brightness(1.12); }
+}
+
+/* Touch devices: enlarge tap targets slightly for comfortable thumb use */
+@media (pointer: coarse) {
+    .btn-sci { height: 36px; }
+    .btn-num, .btn-op, .btn-pink { height: 46px; }
+    .btn-ctrl { height: 36px; }
+    .d-pad-btn { width: 32px; height: 32px; }
+}
+
+@media (max-height: 600px) and (orientation: landscape) {
+    body { overflow-y: auto; position: relative; }
+    .app-wrapper { height: auto; max-height: none; padding: 20px 10px; }
+    .calculator { max-height: none; }
+}
+
+/* --- ULTRON MICRO-SCREEN ARCHITECTURE (SCREENS <= 300PX) --- */
+@media (max-width: 300px) {
+    /* Stabilize global layout bounds */
+    .calculator {
+        padding: 10px 6px !important;
+    }
+    
+    .labels { 
+        font-size: 7px !important; 
+        letter-spacing: 0px;
+    }
+
+    /* Target the specific control row containing the D-Pad */
+    .row[style*="align-items: flex-end"] {
+        display: flex !important;
+        justify-content: space-between !important;
+        gap: 2px !important;
+        width: 100% !important;
+        position: relative !important;
+        /* Uniformly scale the entire row layer to avoid flex collapse */
+        transform: scale(0.8);
+        transform-origin: bottom center !important;
+        margin-top: -5px !important;
+        margin-bottom: -5px !important;
+    }
+
+    /* Lock the structural boundaries of the button wrappers in this row */
+    .row[style*="align-items: flex-end"] .key-wrapper {
+        flex: 1 1 0% !important; /* Forces even distribution math */
+        min-width: 0 !important;
+    }
+
+    /* Force the D-Pad container to downscale safely alongside standard buttons */
+    .d-pad-container {
+        width: 76px !important;
+        height: 56px !important;
+        min-width: 76px !important; /* Overrides flex-shrink crush bounds */
+        margin: 0 !important;
+    }
+
+    /* Micro-adjust absolute positions for the smaller arrow keys */
+    .d-pad-btn {
+        width: 26px !important;
+        height: 26px !important;
+        font-size: 10px !important;
+    }
+    
+    .d-up    { top: 0px !important; left: 25px !important; }
+    .d-down  { bottom: 0px !important; left: 25px !important; }
+    .d-left  { left: 0px !important; top: 15px !important; }
+    .d-right { right: 0px !important; top: 15px !important; }
+
+    /* Prevent text overflowing outside round chassis buttons */
+    .btn-ctrl {
+        font-size: 10px !important;
+        height: 30px !important;
+    }
+    
+    button[style*="width: 38px"] {
+        width: 30px !important;
+        height: 30px !important;
+    }
+}
+
+/* --- SCREEN SELECTION & VISUAL CURSOR CONFIGURATIONS --- */
+.screen {
+    position: relative;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    background: #051018; 
+    border: 1px solid rgba(0, 240, 255, 0.25); 
+    box-shadow: inset 0 0 35px rgba(0, 240, 255, 0.12);
+}
+
+/* Option A: Keep native text input tracking visible but customized */
+.screen-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--accent-cyan);
+    font-family: 'VT323', monospace;
+    font-size: 20px;
+    caret-color: var(--accent-cyan); /* Blinking native bar color */
+}
+
+/* Option B: Virtual rendering typography box layout */
+.virtual-screen {
+    width: 100%;
+    font-family: 'VT323', monospace;
+    font-size: 20px;
+    color: var(--accent-cyan);
+    margin-top: 4px;
+    min-height: 24px;
+    word-break: break-all;
+    display: block; /* Change to 'none' if you want to turn off Option B later */
+}
+
+/* Custom CSS blink animation configuration */
+.custom-blink-cursor {
+    color: var(--accent-cyan);
+    font-weight: bold;
+    animation: virtualCursorBlink 1s step-end infinite;
+}
+
+@keyframes virtualCursorBlink {
+    from, to { color: transparent }
+    50% { color: var(--accent-cyan) }
+}
+
+/* --- ISOLATED KEYBOARD FLASH (Does not interfere with touch/mouse glow) --- */
+.active-press {
+    background: var(--accent-cyan) !important;
+    color: #000000 !important;
+    
+    /* Keeps the physical compression bug fix, but ONLY for keyboard typing */
+    transform: scale(0.96) !important; 
+    box-shadow: 0 0 70px var(--accent-cyan), inset 0 2px 5px rgba(0,0,0,0.5) !important;
+    transition: all 0.03s ease !important; 
+}
+
+/* Ensure the Shift key glows yellow on physical keyboard press */
+button#btn-shift.active-press {
+    background: var(--accent-yellow) !important;
+    box-shadow: 0 0 70px var(--accent-yellow), inset 0 2px 5px rgba(0,0,0,0.5) !important;
+}
+
+/* Ensure the Shift key glows yellow on touch instead of cyan */
+body:not(.light-mode) button#btn-shift:active,
+button#btn-shift.active-press {
+    background: var(--accent-yellow) !important;
+    box-shadow: 0 0 70px var(--accent-yellow), inset 0 2px 5px rgba(0,0,0,0.5) !important;
+}
+
+/* Special styling behavior rules for modifier state selection */
+button#btn-shift.active-press {
+    background: var(--accent-yellow) !important;
+    color: #000 !important;
+}
+
+/* Fix for Light Mode D-Pad 3D shadows causing visual bleeding */
+body.light-mode .d-pad-container { background: #cbd5e1; box-shadow: inset 0 3px 6px rgba(0,0,0,0.15); }
+body.light-mode .d-pad-btn { --bg-btn: #f1f5f9; color: #475569; box-shadow: 0 2px 0 #94a3b8, 0 2px 4px rgba(0,0,0,0.1); }
+
+
+/* --- FULLSCREEN NATIVE APP MODE --- */
+.fullscreen-btn {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-color);
+    transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.fullscreen-btn:active {
+    transform: scale(0.9);
+    background: rgba(0, 240, 255, 0.2);
+}
+
+/* 
+ * This class applies when the user enters fullscreen. 
+ * It strips borders, curves, and limits to flood the whole screen.
+ */
+.calculator.fullscreen-active {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    width: 100vw;
+    height: 100vh;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    border-radius: 0 !important;
+    border: none !important;
+    z-index: 9999;
+    background: #0b0f15 !important; /* Forces solid background so nothing bleeds through */
+    
+    /* Uses hardware safe-areas so notches/dynamic islands don't cut off buttons */
+    padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)) 16px !important;
+    
+    /* Dynamically stretches internal spacing to fill taller phone screens */
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+/* Stretches the keypad vertically to fill the empty space on tall devices */
+.calculator.fullscreen-active .keypad {
+    flex: 1;
+    margin-top: 15px;
+    justify-content: space-evenly;
+}
+
+
+/* --- MOBILE CHASSIS & BACKGROUND: EXACT COLOR CALIBRATION --- */
+@media (max-width: 767px) {
+    
+    /* 1. DARK MODE: The "Goldilocks" AMOLED Calibration */
+    body:not(.light-mode) {
+        background: radial-gradient(circle at top left, rgba(5, 100, 255, 0.15), transparent 45%), 
+                    radial-gradient(circle at bottom right, rgba(25, 75, 230, 0.15), transparent 45%), 
+                    linear-gradient(135deg, #050b18 0%, #03050e 50%, #010307 100%) !important;
+    }
+
+    body:not(.light-mode) .calculator {
+        background: radial-gradient(circle at top left, rgba(5, 100, 255, 0.13), transparent 45%), 
+                    radial-gradient(circle at bottom right, rgba(25, 75, 230, 0.13), transparent 45%), 
+                    linear-gradient(135deg, #050b18 0%, #03050e 50%, #010307 100%) !important;
+        
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.95), inset 0 1px 1px rgba(255, 255, 255, 0.11) !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+
+    /* 2. LIGHT MODE: Clean, Crisp White */
+    body.light-mode .calculator {
+        background: rgba(241, 245, 249, 0.98) !important; 
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+        border: 1px solid rgba(255, 255, 255, 0.6) !important;
+    }
+
+    /* Lighten heavy box shadows on mobile to ease GPU paint load */
+    .calculator {
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.8), inset 0 1px 1px rgba(255, 255, 255, 0.08) !important;
+    }
+
+    /* Force hardware acceleration and isolate paint layers for all buttons */
+    button {
+        transform: translateZ(0);
+        will-change: transform;
+        transition: transform 0.04s ease, background 0.04s ease !important;
+    }
+} 
+
