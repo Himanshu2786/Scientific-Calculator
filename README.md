@@ -1,3 +1,5 @@
+# 👉 https://github.com/Himanshu2786/Scientific-Calculator.git
+
 # 🚀   Calculator
 
 A next-generation scientific calculator inspired by the Casio fx-82MS, built with modern web technologies and enhanced with advanced mathematical tools, visualization capabilities, and a futuristic WinUI-inspired interface.
