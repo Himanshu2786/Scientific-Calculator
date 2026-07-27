@@ -1,4 +1,4 @@
-# 👉 https://github.com/Himanshu2786/Scientific-Calculator.git
+# 👉 [https://github.com/Himanshu2786/Scientific-Calculator.git](https://himanshu2786.github.io/Scientific-Calculator/)
 
 # 🚀   Calculator
 
