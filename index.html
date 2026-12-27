@@ -1,293 +1,1294 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self';">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <script>
+        try {
+            var t = localStorage.getItem('ultronThemePref');
+            if (t === 'light' || t === 'dark') {
+                document.querySelector('meta[name="color-scheme"]').content = t;
+            }
+        } catch (e) { }
+    </script>
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>SCIENTIFIC CALCULATOR</title>
-
-    <link rel="manifest" href="manifest.json"> 
-    <link rel="apple-touch-icon" href="logo.png">
-    <link rel="icon" href="ICON.ico" type="image/x-icon">
+    <meta name="description"
+        content="Scientific Calculator 3.0 (.1.0) — Professional online S-V.P.A.M. scientific calculator with degree trigonometry, 3x3 matrix workspace, equation solver, hologram graphing, derivatives, and offline PWA support.">
+    <meta name="keywords"
+        content="scientific calculator, online scientific calculator, .1.0, matrix calculator, equation solver, graphing calculator, derivatives, unit converter, offline calculator">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Scientific Calculator 3.0">
+    <meta property="og:description"
+        content="Professional online scientific calculator with S-V.P.A.M. memory, matrix operations, equation solver, hologram graphing, and offline PWA support.">
+    <meta property="og:type" content="website">
+    <title>Scientific Calculator 3.0 | Online .1.0</title>
+    <link rel="icon" href="public/assets/icons/favicon.ico" type="image/x-icon">
+    <link rel="icon" href="public/assets/icons/icon-192.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="public/assets/icons/icon-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="src/styles/style.css">
+    <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#07090d">
-    <link rel="stylesheet" href="style.css">
 
-    <!-- Math.js Core CDN -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.js"></script>
+    <script src="vendor/math.min.js"></script>
 </head>
+
 <body>
-
-<div class="sidebar" id="sidebar">
-    <div class="close-btn" onclick="toggleSidebar()">&times;</div>
-
-    <div class="profile-section" id="profileSection" style="display: none;">
-        <img src="https://via.placeholder.com/80/1f2937/00e5ff?text=USER" alt="Profile" class="profile-img" id="sidebar-avatar" onclick="triggerImageUpload()" title="Click to change profile picture">
-        <input type="file" id="avatar-upload" accept="image/*" style="display: none;" onchange="handleImageChange(event)">
-        <div class="profile-name" id="ui-profile-name" onclick="changeName()" title="Click to change your display name">GUEST</div>
-        <div class="profile-email" id="ui-profile-email">Not logged in</div>
-        <button class="btn-side red" onclick="logout()" style="width: 60%; padding: 5px; margin-top: 15px; font-size: 0.75rem;">LOGOUT</button>
-    </div>
-
-    <div class="sidebar-tabs">
-        <div class="tab active" id="tab-history" onclick="switchTab('history')">HISTORY</div>
-        <div class="tab" id="tab-guide" onclick="switchTab('guide')">USER GUIDE</div>
-    </div>
-
-    <div id="historySection" class="tab-content active-content">
-        <div id="loginSection">
-            <button class="btn-side" onclick="login()">Login to Save History</button>
+    <header class="site-header" id="siteHeader">
+        <div class="site-header-inner">
+            <a href="#calculator-main" class="site-brand" aria-label="Scientific Calculator Home">
+                <span class="site-brand-title">CALKU</span>
+                <span class="site-brand-badge">3.0 | .1.0</span>
+            </a>
+            <button type="button" class="site-nav-toggle" id="siteNavToggle" aria-expanded="false"
+                aria-controls="siteNav" onclick="toggleSiteNav()">☰</button>
+            <nav class="site-nav" id="siteNav" aria-label="Primary Navigation">
+                <button type="button" class="nav-link" onclick="openSiteDialog('dialog-tools')">Tools</button>
+                <button type="button" class="nav-link" onclick="openSiteDialog('dialog-help')">Help &amp; Docs</button>
+                <button type="button" class="nav-link" onclick="openSiteDialog('dialog-settings')">Settings</button>
+                <button type="button" class="nav-link" onclick="openSiteDialog('dialog-about')">About</button>
+                <button type="button" class="nav-link" onclick="openSiteDialog('dialog-contact')">Contact</button>
+            </nav>
         </div>
-        <div id="historyControls" style="display:none;">
-            <div style="display: flex; gap: 8px;">
-                <button class="btn-side red" onclick="clearAllHistory()">Clear All</button>
-                <button class="btn-side" onclick="clearLastHistory()">Clear Last</button>
+    </header>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeHistorySidebar()" aria-hidden="true"></div>
+    <div class="sidebar" id="sidebar">
+        <div class="close-btn" onclick="toggleSidebar()">&times;</div>
+
+        <div class="profile-section" id="profileSection" style="display: none;">
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%231f2937'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%2300e5ff' font-family='sans-serif' font-weight='bold' font-size='18'%3EUSER%3C/text%3E%3C/svg%3E"
+                alt="Profile" class="profile-img" id="sidebar-avatar" onclick="triggerImageUpload()"
+                title="Click to change profile picture">
+            <input type="file" id="avatar-upload" accept="image/*" style="display: none;"
+                onchange="handleImageChange(event)">
+            <div class="profile-name" id="ui-profile-name" onclick="changeName()"
+                title="Click to change your display name">GUEST</div>
+            <div class="profile-email" id="ui-profile-email">Not logged in</div>
+            <button class="btn-side red" onclick="logout()"
+                style="width: 60%; padding: 5px; margin-top: 15px; font-size: 0.75rem;">LOGOUT</button>
+        </div>
+
+        <div class="sidebar-tabs">
+            <div class="tab active" id="tab-history" onclick="switchTab('history')">HISTORY</div>
+            <div class="tab" id="tab-guide" onclick="switchTab('guide')">USER GUIDE</div>
+        </div>
+
+        <div id="historySection" class="tab-content active-content">
+            <div id="loginSection">
+                <button class="btn-side" onclick="login()">Login to Save History</button>
             </div>
-            <div id="historyList" class="history-list-cards" style="margin-top: 10px;"></div>
+            <div id="historyControls" style="display:block; margin-top: 10px;">
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn-side red" onclick="clearAllHistory()">Clear All</button>
+                    <button class="btn-side" onclick="clearLastHistory()">Clear Last</button>
+                </div>
+                <div style="display: flex; gap: 8px; margin-bottom: 6px;">
+                    <button class="btn-side" onclick="exportHistory('json')"
+                        style="background: #141a24; border: 1px solid var(--border-color); color: var(--accent-cyan); font-size: 0.78rem;">Export
+                        JSON</button>
+                    <button class="btn-side" onclick="exportHistory('csv')"
+                        style="background: #141a24; border: 1px solid var(--border-color); color: var(--accent-cyan); font-size: 0.78rem;">Export
+                        CSV</button>
+                </div>
+                <div id="historyList" style="margin-top: 10px;"></div>
+            </div>
+        </div>
+
+        <div id="guideSection" class="tab-content">
+            <div style="margin-bottom: 10px;">
+                <button type="button" class="btn-side" onclick="toggleSidebar(); openSiteDialog('dialog-help');"
+                    style="width:100%;">Open Full Documentation Portal</button>
+            </div>
+            <ul class="guide-list">
+                <li><span class="hl-yel">SHIFT (S)</span>: Press before a button to activate its yellow secondary
+                    function (e.g., <code>sin⁻¹</code>, <code>x!</code>, <code>%</code>).</li>
+                <li><span class="hl-red">ALPHA (A)</span>: Press before a button to insert red variables (A–F, X, Y, M).
+                </li>
+                <li><span class="hl">MACROS (M1–M3)</span>: Type an expression, press <code>SHIFT + M1</code> to save,
+                    and tap <code>M1</code> to recall.</li>
+                <li><span class="hl">MATRIX (3×3–8×8)</span>: Open Matrix, tap <code>Rows</code>/<code>Cols</code> to
+                    resize via keypad, and compute <code>A × B</code>, <code>Det</code>, or <code>Inv</code>.</li>
+                <li><span class="hl">PLOT</span>: Open PLOT, enter expressions with <code>x</code>, pinch to zoom, drag
+                    to pan, or toggle <code>Full</code> / <code>Small</code>.</li>
+                <li><span class="hl">DEC</span>: Evaluates derivatives (<code>d/dx</code>) and algebraic
+                    simplifications.</li>
+                <li><span class="hl">STO / RCL</span>: Press <code>SHIFT + RCL(STO)</code> then a variable key to store;
+                    <code>RCL</code> + key to recall.
+                </li>
+                <li><span class="hl">INS</span>: Press <code>SHIFT + DEL(INS)</code> to toggle Insert / Overwrite cursor
+                    mode.</li>
+            </ul>
         </div>
     </div>
 
-    <div id="guideSection" class="tab-content">
-      <div class="guide-container">
-    <div class="guide-section-title">Hardware Modifiers</div>
-    <table class="guide-table">
-        <thead>
-            <tr>
-                <th>Modifier</th>
-                <th>Indicator</th>
-                <th>Chassis Target Effect</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td><strong style="color: var(--accent-yellow);">SHIFT (S)</strong></td>
-                <td><span style="color: var(--accent-yellow); font-weight:bold;">S</span></td>
-                <td>Activates secondary top yellow label scripts (e.g., sin⁻¹, ˣ√, CLR, STO).</td>
-            </tr>
-            <tr>
-                <td><strong style="color: var(--accent-red);">ALPHA (A)</strong></td>
-                <td><span style="color: var(--accent-red); font-weight:bold;">A</span></td>
-                <td>Accesses variable memory storage tags (A-F, X, Y, M) and Euler's 'e'.</td>
-            </tr>
-            <tr>
-                <td><strong>HYP</strong></td>
-                <td><span style="font-weight:bold;">hyp</span></td>
-                <td>Intercepts the next trig function to calculate hyperbolics (sinh, cosh).</td>
-            </tr>
-        </tbody>
-    </table>
+    <main class="app-wrapper" id="calculator-main">
 
-    <div class="guide-section-title">Smart Keyboard Integration</div>
-    <div class="guide-card" style="margin-bottom: 15px; background: var(--bg-card); padding: 10px; border-radius: 8px;">
-        <div style="font-size: 0.8rem; color: #a1a1aa; margin-bottom: 8px;">Your physical keyboard is natively linked to the math engine.</div>
-        <ul style="font-size: 0.75rem; margin-left: 15px; color: #d1d5db; padding-left: 0;">
-            <li style="margin-bottom: 4px;"><strong>Auto-Commands:</strong> Type words like <code>solve</code>, <code>sto</code>, <code>rcl</code>, or <code>clr</code> to instantly trigger modes.</li>
-            <li style="margin-bottom: 4px;"><strong>Math Shortcuts:</strong> Type <code>sin</code>, <code>log</code>, or <code>sqrt</code> without pressing SHIFT.</li>
-            <li style="margin-bottom: 4px;"><strong>Hyperbolic Combos:</strong> Type <code>hsin</code>, <code>hcos</code>, or <code>htan</code> to instantly drop hyperbolic functions.</li>
-            <li><strong>Smart Replace:</strong> Pressing <code>+</code> then <code>-</code> will automatically overwrite the previous operator.</li>
-        </ul>
-    </div>
+        <div class="calc-layout">
 
-    <div class="guide-section-title">System Architecture Modules</div>
-    <div class="guide-grid">
-        <div class="guide-card">
-            <div class="guide-card-head">
-                <span class="guide-card-title">Storage Macros (M1-M3)</span>
-                <span class="guide-badge yel">MACRO</span>
-            </div>
-            <div class="guide-card-desc">Type any expression ➔ Press <strong>SHIFT</strong> ➔ Click <strong>M1, M2, or M3</strong> to save. Type <strong>m1</strong> in equations to fetch values.</div>
-        </div>
-        <div class="guide-card">
-            <div class="guide-card-head">
-                <span class="guide-card-title">DMS Smart Toggle</span>
-                <span class="guide-badge cyan">° ' "</span>
-            </div>
-            <div class="guide-card-desc">Type a decimal (e.g., <code>12.5</code>) ➔ Press <strong>=</strong> ➔ Click <strong>° ' "</strong> to instantly convert it to <code>12° 30' 0"</code>.</div>
-        </div>
-        <div class="guide-card">
-            <div class="guide-card-head">
-                <span class="guide-card-title">2D Hologram Plotter</span>
-                <span class="guide-badge cyan">PLOT</span>
-            </div>
-            <div class="guide-card-desc">Type an equation using variable <strong>'x'</strong> (e.g., <code>sin(x)</code>) and tap <strong>PLOT</strong> for realtime wave vectors.</div>
-        </div>
-        <div class="guide-card">
-            <div class="guide-card-head">
-                <span class="guide-card-title">Algebraic Decoder</span>
-                <span class="guide-badge red">SOLVE</span>
-            </div>
-            <div class="guide-card-desc">Compiles mathematical inputs to extract algebraic linear derivative calculus values natively.</div>
-        </div>
-    </div>
+            <div class="calculator winui-reveal">
+                <div class="menu-btn" onclick="toggleSidebar()">≡</div>
 
-    <div class="guide-section-title">Keypad Button Mapping Directory</div>
-    <table class="guide-table" style="font-size: 0.76rem;">
-        <thead>
-            <tr>
-                <th>Button Base</th>
-                <th>Direct Key</th>
-                <th>SHIFT Combo</th>
-                <th>ALPHA Combo</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr><td><strong>x⁻¹</strong></td><td>x⁻¹ (Inverse)</td><td>x! (Factorial)</td><td>-</td></tr>
-            <tr><td><strong>nCr</strong></td><td>Combinations</td><td>Permutations (nPr)</td><td>-</td></tr>
-            <tr><td><strong>^</strong></td><td>^ (Power index)</td><td>ˣ√ (Custom root)</td><td>-</td></tr>
-            <tr><td><strong>log / ln</strong></td><td>Log₁₀ / Nat Log</td><td>10ˣ / eˣ</td><td>e (Euler constant)</td></tr>
-            <tr><td><strong>(-)</strong></td><td>Negative (-)</td><td>-</td><td>Variable Memory <strong>A</strong></td></tr>
-            <tr><td><strong>°' "</strong></td><td>Degrees/Min/Sec</td><td>-</td><td>Variable Memory <strong>B</strong></td></tr>
-            <tr><td><strong>hyp</strong></td><td>Hyperbolic Intercept</td><td>-</td><td>Variable Memory <strong>C</strong></td></tr>
-            <tr><td><strong>sin/cos/tan</strong></td><td>sin( / cos( / tan(</td><td>sin⁻¹( / cos⁻¹( / tan⁻¹(</td><td>Variables <strong>D / E / F</strong></td></tr>
-            <tr><td><strong>RCL</strong></td><td>Recall Mode (RCL)</td><td>Store Mode (STO)</td><td>-</td></tr>
-            <tr><td><strong>) / ,</strong></td><td>Bracket / Comma</td><td>-</td><td>Variables <strong>X / Y</strong></td></tr>
-            <tr><td><strong>M+</strong></td><td>Add to Memory</td><td>M- (Deduct Memory)</td><td>Variable Memory <strong>M</strong></td></tr>
-            <tr><td><strong>MODE</strong></td><td>Cycles modes</td><td>CLR (Wipes Memory)</td><td>-</td></tr>
-            <tr><td><strong>Ans / =</strong></td><td>Previous answer</td><td>toRad( (Convert)</td><td>% Percentage</td></tr>
-        </tbody>
-    </table>
-</div>
-    </div>
-</div>
-
-<div class="app-wrapper">
-    <div class="calculator winui-reveal">
-        <div class="menu-btn" onclick="toggleSidebar()">≡</div>
-
-        <div class="brand-container">
-            <span class="brand">CALKU</span>
-                <div class="brand-right">
-                    <!-- NEW: Fullscreen Button -->
-                    <div class="fullscreen-btn" id="fs-btn" onclick="toggleFullScreenApp()">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
-                        </svg>
+                <div class="brand-container">
+                    <span class="brand">CALKU</span>
+                    <div class="brand-right">
+                        <button type="button" class="brand-theme-btn" id="theme-btn" onclick="toggleTheme()"
+                            aria-pressed="false" aria-label="Toggle Dark or Light Theme"
+                            title="Toggle Dark/Light Theme">3.0</button>
+                        <button type="button" class="brand-fs-btn" id="fullscreen-btn" onclick="toggleFullscreen()"
+                            aria-pressed="false" aria-label="Enter Fullscreen" title="Enter Fullscreen">
+                            <svg class="icon-maximize" viewBox="0 0 24 24" width="15" height="15" fill="none"
+                                stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"
+                                aria-hidden="true">
+                                <polyline points="15 4 20 4 20 9"></polyline>
+                                <polyline points="9 20 4 20 4 15"></polyline>
+                            </svg>
+                            <svg class="icon-minimize" viewBox="0 0 24 24" width="15" height="15" fill="none"
+                                stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"
+                                aria-hidden="true">
+                                <polyline points="20 9 15 9 15 4"></polyline>
+                                <polyline points="4 15 9 15 9 20"></polyline>
+                            </svg>
+                        </button>
                     </div>
-                    
-                    <div class="theme-switch" onclick="toggleTheme()" id="theme-btn">☀️</div>
-                    <span class="model">fx-82MS</span>
                 </div>
-        </div>
-        <div class="svpam">Advance S-V.P.A.M.</div>
-<div class="screen-bezel">
-    <div class="screen">
-        <div class="indicators" id="indicators">
-            <span id="ind-shift" style="visibility: hidden;">S</span>
-            <span id="ind-alpha" style="visibility: hidden;">A</span>
-            <span id="ind-conv" style="display: none;">SOLVE FOR X</span>
-            <span id="ind-math">MATH</span>
-        </div>
-        <input type="text" id="screen-input" class="screen-input" autocomplete="off" spellcheck="false" autofocus inputmode="none">
+                <div class="svpam">Advance S-V.P.A.M.</div>
 
-        <div class="result" id="res-display">0</div>
-    </div>
-</div>
+                <div class="screen-bezel">
+                    <div class="screen">
+                        <div class="indicators" id="indicators">
+                            <span id="ind-math">MATH</span>
+                            <span id="ind-shift" style="visibility: hidden;">S</span>
+                            <span id="ind-alpha" style="visibility: hidden;">A</span>
+                            <span id="ind-conv" style="color: var(--accent-yellow); display: none;"></span>
+                            <button type="button" class="kbd-toggle-btn" id="kbd-toggle-btn"
+                                onclick="toggleNativeKeyboard(event)" aria-pressed="false" aria-label="Show Keyboard"
+                                title="Show Keyboard">
+                                <svg class="kbd-icon-show" viewBox="0 0 24 24" width="14" height="14" fill="none"
+                                    stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="2" y="5" width="20" height="14" rx="2" ry="2"></rect>
+                                    <line x1="6" y1="9" x2="6.01" y2="9"></line>
+                                    <line x1="10" y1="9" x2="10.01" y2="9"></line>
+                                    <line x1="14" y1="9" x2="14.01" y2="9"></line>
+                                    <line x1="18" y1="9" x2="18.01" y2="9"></line>
+                                    <line x1="6" y1="13" x2="6.01" y2="13"></line>
+                                    <line x1="18" y1="13" x2="18.01" y2="13"></line>
+                                    <line x1="9" y1="13" x2="15" y2="13"></line>
+                                </svg>
+                                <svg class="kbd-icon-hide" viewBox="0 0 24 24" width="14" height="14"
+                                    fill="currentColor" aria-hidden="true">
+                                    <polygon points="6 8 18 8 12 17"></polygon>
+                                </svg>
+                            </button>
+                        </div>
+                        <input type="text" id="screen-input" class="screen-input" inputmode="none" autocomplete="off"
+                            spellcheck="false">
+                        <div class="result" id="res-display">0</div>
+                    </div>
 
-<div id="hologram-container" class="hologram-container" style="display: none;">
-    <button class="holo-btn holo-marking" onclick="toggleMarking()">MARKING</button>
-    <button class="holo-btn holo-close" onclick="toggleHologram()">✕</button>
-    <canvas id="hologram"></canvas>
-</div>
+                    <div id="plotWorkspace" class="plot-workspace" aria-label="PLOT Graph Workspace">
+                        <div class="plot-workspace-header">
+                            <span>PLOT MODE</span>
+                            <div style="display:flex; align-items:center; gap:6px;">
+                                <button type="button" class="plot-expand-btn" id="plot-expand-btn"
+                                    onclick="togglePlotFullscreen()" aria-pressed="false" aria-label="Full Screen Plot"
+                                    title="Full Screen Plot">
+                                    <svg class="plot-icon-expand" viewBox="0 0 24 24" width="13" height="13" fill="none"
+                                        stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                                        stroke-linejoin="round" aria-hidden="true">
+                                        <polyline points="15 3 21 3 21 9"></polyline>
+                                        <polyline points="9 21 3 21 3 15"></polyline>
+                                        <line x1="21" y1="3" x2="14" y2="10"></line>
+                                        <line x1="3" y1="21" x2="10" y2="14"></line>
+                                    </svg>
+                                    <svg class="plot-icon-collapse" viewBox="0 0 24 24" width="13" height="13"
+                                        fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                                        stroke-linejoin="round" aria-hidden="true">
+                                        <polyline points="4 14 10 14 10 20"></polyline>
+                                        <polyline points="20 10 14 10 14 4"></polyline>
+                                        <line x1="14" y1="10" x2="21" y2="3"></line>
+                                        <line x1="3" y1="21" x2="10" y2="14"></line>
+                                    </svg>
+                                    <span class="plot-expand-label">Full</span>
+                                </button>
+                                <button type="button" class="plot-close-btn" id="plotCloseBtn"
+                                    onclick="closePlotOverlay()" aria-label="Exit PLOT">&times;</button>
+                            </div>
+                        </div>
 
-        <div class="keypad">
-            <div class="row">
-                <div class="key-wrapper"><div class="labels" style="justify-content:center;"><span class="label-shift">SET</span></div><button class="btn-ctrl winui-reveal" data-word="m1" onclick="handleMacro(1)"><span>M1</span></button></div>
-                <div class="key-wrapper"><div class="labels" style="justify-content:center;"><span class="label-shift">SET</span></div><button class="btn-ctrl winui-reveal" data-word="m2" onclick="handleMacro(2)"><span>M2</span></button></div>
-                <div class="key-wrapper"><div class="labels" style="justify-content:center;"><span class="label-shift">SET</span></div><button class="btn-ctrl winui-reveal" data-word="m3" onclick="handleMacro(3)"><span>M3</span></button></div>
-                <div class="key-wrapper"><div class="labels" style="justify-content:center;"><span></span></div><button class="btn-ctrl winui-reveal" data-word="plot" onclick="toggleHologram()" style="--text-btn: var(--accent-yellow)"><span>PLOT</span></button></div>
-                <div class="key-wrapper"><div class="labels" style="justify-content:center;"><span class="label-shift">SOLVER</span></div><button class="btn-ctrl winui-reveal tool-btn" data-word="solve" onclick="toggleSolverMode(this)" style="--text-btn: var(--accent-red)"><span>SOLVE</span></button></div>
-            </div>
+                        <div class="plot-input-row">
+                            <input type="text" id="plot-expr-input" class="plot-expr-input" inputmode="none"
+                                placeholder="e.g. y=x^2, sin(x)" autocomplete="off" spellcheck="false"
+                                aria-label="Function expression">
+                            <button type="button" class="plot-btn-primary" id="plotRunBtn"
+                                onclick="addOrPlotFunction()">Plot</button>
+                        </div>
 
-            <div class="row" style="align-items: flex-end; margin-bottom: 2px;">
-                <div class="key-wrapper" style="flex: 0.8;"><div class="labels" style="justify-content: center;"><span class="label-shift">SHIFT</span></div><button class="btn-ctrl winui-reveal" onclick="toggleShift()" id="btn-shift"><span>S</span></button></div>
-                <div class="key-wrapper" style="flex: 0.8;"><div class="labels" style="justify-content: center;"><span class="label-alpha">ALPHA</span></div><button class="btn-ctrl winui-reveal" onclick="toggleAlpha()"><span>A</span></button></div>
-                
-                <div class="d-pad-container">
-                    <button class="d-pad-btn winui-reveal d-up" onclick="moveUp()"><span>▲</span></button>
-                    <button class="d-pad-btn winui-reveal d-down" onclick="moveDown()"><span>▼</span></button>
-                    <button class="d-pad-btn winui-reveal d-left" onclick="moveLeft()"><span>◀</span></button>
-                    <button class="d-pad-btn winui-reveal d-right" onclick="moveRight()"><span>▶</span></button>
+                        <div id="plot-error" class="plot-error" role="alert" style="display: none;"></div>
+                        <div id="plot-fn-list" class="plot-fn-list"></div>
+
+                        <div class="plot-canvas-wrap">
+                            <canvas id="hologram"></canvas>
+                        </div>
+
+                        <div class="plot-controls-bar">
+                            <div class="plot-pan-group" aria-label="Pan Graph">
+                                <button type="button" onclick="panPlot(-1, 0)" title="Pan Left"
+                                    aria-label="Pan Left">◀</button>
+                                <button type="button" onclick="panPlot(0, 1)" title="Pan Up"
+                                    aria-label="Pan Up">▲</button>
+                                <button type="button" onclick="panPlot(0, -1)" title="Pan Down"
+                                    aria-label="Pan Down">▼</button>
+                                <button type="button" onclick="panPlot(1, 0)" title="Pan Right"
+                                    aria-label="Pan Right">▶</button>
+                            </div>
+                            <div class="plot-zoom-group" aria-label="Zoom Graph">
+                                <button type="button" id="plotZoomInBtn" onclick="zoomPlot(0.75)" title="Zoom In"
+                                    aria-label="Zoom In">+</button>
+                                <button type="button" id="plotZoomOutBtn" onclick="zoomPlot(1.3333)" title="Zoom Out"
+                                    aria-label="Zoom Out">−</button>
+                                <button type="button" id="plotResetBtn" onclick="resetPlotView()"
+                                    title="Reset View">Reset</button>
+                                <button type="button" id="plotClearBtn" onclick="clearPlotFunctions()"
+                                    title="Clear All Graphs">Clear</button>
+                            </div>
+                        </div>
+
+                        <div class="plot-ranges">
+                            <label>X: <input type="number" id="plot-xmin" step="any" value="-10"
+                                    onchange="applyPlotRanges()" aria-label="X min"> to <input type="number"
+                                    id="plot-xmax" step="any" value="10" onchange="applyPlotRanges()"
+                                    aria-label="X max"></label>
+                            <label>Y: <input type="number" id="plot-ymin" step="any" value="-10"
+                                    onchange="applyPlotRanges()" aria-label="Y min"> to <input type="number"
+                                    id="plot-ymax" step="any" value="10" onchange="applyPlotRanges()"
+                                    aria-label="Y max"></label>
+                        </div>
+                    </div>
+
+                    <div id="matrixOverlayPanel" class="matrix-overlay" aria-label="MATRIX Workspace">
+                        <div class="matrix-overlay-header" id="matrixDragHeader">
+                            <span>MATRIX</span>
+                            <div style="display:flex; align-items:center; gap:6px;">
+                                <button type="button" class="kbd-toggle-btn" id="matrix-kbd-btn"
+                                    onclick="toggleNativeKeyboard(event)" aria-pressed="false"
+                                    aria-label="Show Keyboard" title="Show Keyboard">
+                                    <svg class="kbd-icon-show" viewBox="0 0 24 24" width="14" height="14" fill="none"
+                                        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" aria-hidden="true">
+                                        <rect x="2" y="5" width="20" height="14" rx="2" ry="2"></rect>
+                                        <line x1="6" y1="9" x2="6.01" y2="9"></line>
+                                        <line x1="10" y1="9" x2="10.01" y2="9"></line>
+                                        <line x1="14" y1="9" x2="14.01" y2="9"></line>
+                                        <line x1="18" y1="9" x2="18.01" y2="9"></line>
+                                        <line x1="9" y1="13" x2="15" y2="13"></line>
+                                    </svg>
+                                    <svg class="kbd-icon-hide" viewBox="0 0 24 24" width="14" height="14"
+                                        fill="currentColor" aria-hidden="true">
+                                        <polygon points="6 8 18 8 12 17"></polygon>
+                                    </svg>
+                                </button>
+                                <div class="matrix-select-wrap" id="matrix-select-wrap">
+                                    <select id="matrix-select" class="matrix-select-native"
+                                        onchange="handleMatrixSelectChange()" aria-label="Select Matrix" tabindex="-1"
+                                        aria-hidden="true">
+                                        <option value="A">Matrix A</option>
+                                        <option value="B">Matrix B</option>
+                                        <option value="Ans">Matrix Ans</option>
+                                    </select>
+                                    <button type="button" class="matrix-select-trigger" id="matrix-select-trigger"
+                                        onclick="toggleMatrixSelectMenu(event)" aria-haspopup="listbox"
+                                        aria-expanded="false" aria-label="Select Matrix">
+                                        <span id="matrix-select-label">Matrix A</span>
+                                        <svg class="matrix-select-chevron" viewBox="0 0 24 24" width="13" height="13"
+                                            fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+                                            stroke-linejoin="round" aria-hidden="true">
+                                            <polyline points="6 9 12 15 18 9"></polyline>
+                                        </svg>
+                                    </button>
+                                    <div class="matrix-select-menu" id="matrix-select-menu" role="listbox"
+                                        aria-label="Matrix Options" hidden>
+                                        <button type="button" class="matrix-select-option is-selected" role="option"
+                                            aria-selected="true" data-value="A" onclick="selectMatrixOption('A')">
+                                            <span>Matrix A</span>
+                                            <span class="matrix-opt-dot" aria-hidden="true"></span>
+                                        </button>
+                                        <button type="button" class="matrix-select-option" role="option"
+                                            aria-selected="false" data-value="B" onclick="selectMatrixOption('B')">
+                                            <span>Matrix B</span>
+                                            <span class="matrix-opt-dot" aria-hidden="true"></span>
+                                        </button>
+                                        <button type="button" class="matrix-select-option" role="option"
+                                            aria-selected="false" data-value="Ans" onclick="selectMatrixOption('Ans')">
+                                            <span>Matrix Ans</span>
+                                            <span class="matrix-opt-dot" aria-hidden="true"></span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <button type="button" class="plot-close-btn" onclick="toggleMatrixOverlay()"
+                                    aria-label="Close Matrix Workspace">&times;</button>
+                            </div>
+                        </div>
+
+                        <div class="matrix-overlay-dims">
+                            <span>Rows:</span>
+                            <input type="text" id="mat-rows" value="3" inputmode="none" autocomplete="off"
+                                oninput="handleMatrixDimsChange(false)" onchange="handleMatrixDimsChange(true)">
+                            <span>Cols:</span>
+                            <input type="text" id="mat-cols" value="3" inputmode="none" autocomplete="off"
+                                oninput="handleMatrixDimsChange(false)" onchange="handleMatrixDimsChange(true)">
+                        </div>
+
+                        <div id="matrix-grid-container"></div>
+
+                        <div class="matrix-overlay-actions">
+                            <button onclick="insertMatrixToScreen()">Insert Screen</button>
+                            <button onclick="executeMatrixOp('multiply')" style="color: var(--accent-cyan);">A ×
+                                B</button>
+                            <button onclick="executeMatrixOp('det')">Det</button>
+                            <button onclick="executeMatrixOp('inv')">Inv</button>
+                        </div>
+
+                        <div id="matrix-result-bar" class="matrix-result-bar">0</div>
+                    </div>
                 </div>
 
-                <div class="key-wrapper" style="flex: 0.8;"><div class="labels" style="justify-content: center;"><span class="label-shift">CLR</span></div><button class="btn-ctrl winui-reveal" data-word="clr" onclick="handleMode()"><span>MODE</span></button></div>
-                <div class="key-wrapper" style="flex: 0.8;"><div class="labels"></div><button class="btn-ctrl winui-reveal" data-word="on" onclick="systemAC()" style="--br: 50%; width: 38px; height: 38px;"><span>👍</span></button></div>
-            </div>
+                <div class="keypad">
+                    <div class="row">
+                        <div class="key-wrapper">
+                            <div class="labels" style="justify-content:center;"><span class="label-shift">SET</span>
+                            </div><button class="btn-ctrl winui-reveal"
+                                onclick="handleMacro(1)"><span>M1</span></button>
+                        </div>
+                        <div class="key-wrapper">
+                            <div class="labels" style="justify-content:center;"><span class="label-shift">SET</span>
+                            </div><button class="btn-ctrl winui-reveal"
+                                onclick="handleMacro(2)"><span>M2</span></button>
+                        </div>
+                        <div class="key-wrapper">
+                            <div class="labels" style="justify-content:center;"><span class="label-shift">SET</span>
+                            </div><button class="btn-ctrl winui-reveal"
+                                onclick="handleMacro(3)"><span>M3</span></button>
+                        </div>
+                        <div class="key-wrapper">
+                            <div class="labels" style="justify-content:center;"><span class="label-shift"></span></div>
+                            <button class="btn-ctrl winui-reveal" onclick="toggleHologram()"
+                                style="--text-btn: var(--accent-yellow)"><span>PLOT</span></button>
+                        </div>
+                        <div class="key-wrapper">
+                            <div class="labels" style="justify-content:center;"><span class="label-shift">DECODE</span>
+                            </div><button class="btn-ctrl winui-reveal" onclick="decodeSteps()"
+                                style="--text-btn: var(--accent-red)"><span>DEC</span></button>
+                        </div>
+                    </div>
 
-            <div class="row">
-                <div class="key-wrapper"><div class="labels"><span class="label-shift">x!</span></div><button class="btn-sci winui-reveal" onclick="input('^-1', '!')"><span>x⁻¹</span></button></div>
-                <div class="key-wrapper"><div class="labels"><span class="label-shift">nPr</span></div><button class="btn-sci winui-reveal" onclick="input('C', 'P')"><span>nCr</span></button></div>
-                <div class="key-wrapper"><div class="labels"></div><button class="btn-sci winui-reveal" onclick="input('x')"><span>x</span></button></div>
-                <div class="key-wrapper"><div class="labels"><span class="label-shift">Rec(</span></div><button class="btn-sci winui-reveal" onclick="input('Pol(', 'Rec(')"><span>Pol(</span></button></div>
-                <div class="key-wrapper"><div class="labels"><span class="label-shift">³√</span></div><button class="btn-sci winui-reveal" onclick="input('^3', 'cbrt(')"><span>x³</span></button></div>
-            </div>
+                    <div class="row row-ctrl-dpad">
+                        <div class="key-wrapper">
+                            <div class="labels" style="justify-content:center;"><span class="label-shift">SHIFT</span>
+                            </div><button class="btn-ctrl winui-reveal" onclick="toggleShift()" id="btn-shift"
+                                aria-pressed="false"><span>S</span></button>
+                        </div>
+                        <div class="key-wrapper">
+                            <div class="labels" style="justify-content:center;"><span class="label-alpha">ALPHA</span>
+                            </div><button class="btn-ctrl winui-reveal" onclick="toggleAlpha()" id="btn-alpha"
+                                aria-pressed="false"><span>A</span></button>
+                        </div>
 
-            <div class="row">
-                <div class="key-wrapper"><div class="labels"><span class="label-shift">d/c</span></div><button class="btn-sci winui-reveal" onclick="input('/')"><span>ab/c</span></button></div>
-                <div class="key-wrapper"><div class="labels"></div><button class="btn-sci winui-reveal" onclick="input('sqrt(')"><span>√</span></button></div>
-                <div class="key-wrapper"><div class="labels"></div><button class="btn-sci winui-reveal" onclick="input('^2')"><span>x²</span></button></div>
-                <div class="key-wrapper"><div class="labels"><span class="label-shift">ˣ√</span></div><button class="btn-sci winui-reveal" onclick="input('^', ' ˣ√ ')"><span>^</span></button></div>
-                <div class="key-wrapper"><div class="labels"><span class="label-shift">10ˣ</span></div><button class="btn-sci winui-reveal" data-word="log" onclick="input('log(', '10^')"><span>log</span></button></div>
-                <div class="key-wrapper"><div class="labels"><span class="label-shift">eˣ</span><span class="label-alpha">e</span></div><button class="btn-sci winui-reveal" data-word="ln" onclick="input('ln(', 'e^', 'e')"><span>ln</span></button></div>
-            </div>
+                        <div class="d-pad-container">
+                            <button class="d-pad-btn winui-reveal d-up" onclick="moveUp()"><span>▲</span></button>
+                            <button class="d-pad-btn winui-reveal d-down" onclick="moveDown()"><span>▼</span></button>
+                            <button class="d-pad-btn winui-reveal d-left" onclick="moveLeft()"><span>◀</span></button>
+                            <button class="d-pad-btn winui-reveal d-right" onclick="moveRight()"><span>▶</span></button>
+                        </div>
 
-            <div class="row">
-                <div class="key-wrapper"><div class="labels"><span class="label-alpha">A</span></div><button class="btn-sci winui-reveal" onclick="input('-', '', 'A')"><span>(&minus;)</span></button></div>
-                <div class="key-wrapper"><div class="labels"><span class="label-shift">←</span><span class="label-alpha">B</span></div><button class="btn-sci winui-reveal" onclick="handleDMS()"><span style="letter-spacing: 3px;">&deg; &prime; &Prime;</span></button></div>
-                <div class="key-wrapper"><div class="labels"><span class="label-alpha">C</span></div><button class="btn-sci winui-reveal" onclick="toggleHyp()"><span style="font-weight: 500;">hyp</span></button></div>
-                <div class="key-wrapper"><div class="labels"><span class="label-shift">sin⁻¹</span><span class="label-alpha">D</span></div><button class="btn-sci winui-reveal" data-word="sin" onclick="input('sin(', 'sin⁻¹(', 'D')"><span>sin</span></button></div>
-                <div class="key-wrapper"><div class="labels"><span class="label-shift">cos⁻¹</span><span class="label-alpha">E</span></div><button class="btn-sci winui-reveal" data-word="cos" onclick="input('cos(', 'cos⁻¹(', 'E')"><span>cos</span></button></div>
-                <div class="key-wrapper"><div class="labels"><span class="label-shift">tan⁻¹</span><span class="label-alpha">F</span></div><button class="btn-sci winui-reveal" data-word="tan" onclick="input('tan(', 'tan⁻¹(', 'F')"><span>tan</span></button></div>
-            </div>
+                        <div class="key-wrapper">
+                            <div class="labels" style="justify-content:center;"><span class="label-shift">CLR</span>
+                            </div><button class="btn-ctrl winui-reveal"
+                                onclick="if(isShift){clearMemory()}"><span>MODE</span></button>
+                        </div>
+                        <div class="key-wrapper">
+                            <div class="labels"></div><button class="btn-ctrl btn-on winui-reveal"
+                                onclick="systemAC()"><span>👍</span></button>
+                        </div>
+                    </div>
 
-            <div class="row">
-                <div class="key-wrapper"><div class="labels"><span class="label-shift">STO</span></div><button class="btn-sci winui-reveal" data-word="rcl" onclick="toggleRCL()"><span>RCL</span></button></div>
-                <div class="key-wrapper"><div class="labels"></div><button class="btn-sci winui-reveal" data-word="eng" onclick="input(' * 10^')"><span>ENG</span></button></div>
-                <div class="key-wrapper"><div class="labels"></div><button class="btn-sci winui-reveal" onclick="input('(')"><span>(</span></button></div>
-                <div class="key-wrapper"><div class="labels"><span class="label-alpha">X</span></div><button class="btn-sci winui-reveal" onclick="input(')', '', 'X')"><span>)</span></button></div>
-                <div class="key-wrapper"><div class="labels"><span class="label-shift">:</span><span class="label-alpha">Y</span></div><button class="btn-sci winui-reveal" onclick="input(',', ':', 'Y')"><span>,</span></button></div>
-                <div class="key-wrapper"><div class="labels"><span class="label-shift">M-</span><span class="label-alpha">M</span></div><button class="btn-sci winui-reveal" onclick="handleMemory()"><span>M+</span></button></div>
-            </div>
+                    <div class="row">
+                        <div class="key-wrapper">
+                            <div class="labels"><span class="label-shift">x!</span></div><button
+                                class="btn-sci winui-reveal" onclick="input('^-1', '!')"><span>x⁻¹</span></button>
+                        </div>
+                        <div class="key-wrapper">
+                            <div class="labels"><span class="label-shift">nPr</span></div><button
+                                class="btn-sci winui-reveal" onclick="input('C', 'P')"><span>nCr</span></button>
+                        </div>
+                        <div class="key-wrapper">
+                            <div class="labels"></div><button class="btn-sci winui-reveal"
+                                onclick="input('x')"><span>x</span></button>
+                        </div>
+                        <div class="key-wrapper">
+                            <div class="labels"><span class="label-shift">Rec(</span></div><button
+                                class="btn-sci winui-reveal" onclick="input('Pol(', 'Rec(')"><span>Pol(</span></button>
+                        </div>
+                        <div class="key-wrapper">
+                            <div class="labels"><span class="label-shift">³√</span></div><button
+                                class="btn-sci winui-reveal" onclick="input('^3', 'cbrt(')"><span>x³</span></button>
+                        </div>
+                    </div>
 
-            <div class="row" style="margin-top: 2px;">
-                <div class="key-wrapper"><button class="btn-num winui-reveal" onclick="input('7')"><span>7</span></button></div>
-                <div class="key-wrapper"><button class="btn-num winui-reveal" onclick="input('8')"><span>8</span></button></div>
-                <div class="key-wrapper"><button class="btn-num winui-reveal" onclick="input('9')"><span>9</span></button></div>
-                <div class="key-wrapper"><div class="labels"><span class="label-shift">INS</span></div><button class="btn-pink winui-reveal" data-word="del" onclick="if(isShift){toggleInsert()}else{del()}"><span>DEL</span></button></div>
-                <div class="key-wrapper"><div class="labels"><span class="label-shift">😘</span></div><button class="btn-pink winui-reveal" data-word="ac" onclick="ac()"><span>AC</span></button></div>
-            </div>
+                    <div class="row row-sci-6">
+                        <div class="key-wrapper">
+                            <div class="labels"><span class="label-shift">d/c</span></div><button
+                                class="btn-sci winui-reveal" onclick="toggleFractionDecimal()"><span>S⇔D</span></button>
+                        </div>
+                        <div class="key-wrapper">
+                            <div class="labels"></div><button class="btn-sci winui-reveal"
+                                onclick="input('sqrt(')"><span>√</span></button>
+                        </div>
+                        <div class="key-wrapper">
+                            <div class="labels"></div><button class="btn-sci winui-reveal"
+                                onclick="input('^2')"><span>x²</span></button>
+                        </div>
+                        <div class="key-wrapper">
+                            <div class="labels"><span class="label-shift">ˣ√</span></div><button
+                                class="btn-sci winui-reveal" onclick="input('^', 'ˣ√')"><span>^</span></button>
+                        </div>
+                        <div class="key-wrapper">
+                            <div class="labels"><span class="label-shift">10ˣ</span></div><button
+                                class="btn-sci winui-reveal" onclick="input('log(', '10^')"><span>log</span></button>
+                        </div>
+                        <div class="key-wrapper">
+                            <div class="labels"><span class="label-shift">eˣ</span><span class="label-alpha">e</span>
+                            </div><button class="btn-sci winui-reveal"
+                                onclick="input('ln(', 'e^', 'e')"><span>ln</span></button>
+                        </div>
+                    </div>
 
-            <div class="row">
-                <div class="key-wrapper"><button class="btn-num winui-reveal" onclick="input('4')"><span>4</span></button></div>
-                <div class="key-wrapper"><button class="btn-num winui-reveal" onclick="input('5')"><span>5</span></button></div>
-                <div class="key-wrapper"><button class="btn-num winui-reveal" onclick="input('6')"><span>6</span></button></div>
-                <div class="key-wrapper"><div class="labels"><span class="label-shift">x</span></div><button class="btn-op winui-reveal" onclick="input('*')"><span>*</span></button></div>
-                <div class="key-wrapper"><div class="labels"><span class="label-shift">÷</span></div><button class="btn-op winui-reveal" onclick="input('/')"><span>/</span></button></div>
+                    <div class="row row-sci-6">
+                        <div class="key-wrapper">
+                            <div class="labels"><span class="label-alpha"></span><span class="label-alpha">A</span>
+                            </div><button class="btn-sci winui-reveal"
+                                onclick="input('-', '', 'A')"><span>(-)</span></button>
+                        </div>
+                        <div class="key-wrapper">
+                            <div class="labels"><span class="label-shift">←</span><span class="label-alpha">B</span>
+                            </div><button class="btn-sci winui-reveal" onclick="input('°', 'BACKSPACE', 'B')"><span>°'
+                                    "</span></button>
+                        </div>
+                        <div class="key-wrapper">
+                            <div class="labels"><span class="label-alpha"></span><span class="label-alpha">C</span>
+                            </div><button class="btn-sci winui-reveal"
+                                onclick="input('hyp', '', 'C')"><span>hyp</span></button>
+                        </div>
+                        <div class="key-wrapper">
+                            <div class="labels"><span class="label-shift">sin⁻¹</span><span class="label-alpha">D</span>
+                            </div><button class="btn-sci winui-reveal"
+                                onclick="input('sin(', 'sin⁻¹(', 'D')"><span>sin</span></button>
+                        </div>
+                        <div class="key-wrapper">
+                            <div class="labels"><span class="label-shift">cos⁻¹</span><span class="label-alpha">E</span>
+                            </div><button class="btn-sci winui-reveal"
+                                onclick="input('cos(', 'cos⁻¹(', 'E')"><span>cos</span></button>
+                        </div>
+                        <div class="key-wrapper">
+                            <div class="labels"><span class="label-shift">tan⁻¹</span><span class="label-alpha">F</span>
+                            </div><button class="btn-sci winui-reveal"
+                                onclick="input('tan(', 'tan⁻¹(', 'F')"><span>tan</span></button>
+                        </div>
+                    </div>
+
+                    <div class="row row-sci-6">
+                        <div class="key-wrapper">
+                            <div class="labels"><span class="label-shift">STO</span></div><button
+                                class="btn-sci winui-reveal"
+                                onclick="if(isShift){stoMode()}else{rclMode()}"><span>RCL</span></button>
+                        </div>
+                        <div class="key-wrapper">
+                            <div class="labels"></div><button class="btn-sci winui-reveal"
+                                onclick="formatEng()"><span>ENG</span></button>
+                        </div>
+                        <div class="key-wrapper">
+                            <div class="labels"></div><button class="btn-sci winui-reveal"
+                                onclick="input('(')"><span>(</span></button>
+                        </div>
+                        <div class="key-wrapper">
+                            <div class="labels"><span class="label-alpha"></span><span class="label-alpha">X</span>
+                            </div><button class="btn-sci winui-reveal"
+                                onclick="input(')', '', 'X')"><span>)</span></button>
+                        </div>
+                        <div class="key-wrapper">
+                            <div class="labels"><span class="label-shift">;</span><span class="label-alpha">Y</span>
+                            </div><button class="btn-sci winui-reveal"
+                                onclick="input(',', ';', 'Y')"><span>,</span></button>
+                        </div>
+                        <div class="key-wrapper">
+                            <div class="labels"><span class="label-shift">M-</span><span class="label-alpha">M</span>
+                            </div><button class="btn-sci winui-reveal"
+                                onclick="input('M+', 'M-', 'M')"><span>M+</span></button>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="key-wrapper"><button class="btn-num winui-reveal"
+                                onclick="input('7')"><span>7</span></button></div>
+                        <div class="key-wrapper"><button class="btn-num winui-reveal"
+                                onclick="input('8')"><span>8</span></button></div>
+                        <div class="key-wrapper"><button class="btn-num winui-reveal"
+                                onclick="input('9')"><span>9</span></button></div>
+                        <div class="key-wrapper">
+                            <div class="labels"><span class="label-shift">INS</span></div><button
+                                class="btn-pink winui-reveal"
+                                onclick="if(isShift){toggleInsert()}else{del()}"><span>DEL</span></button>
+                        </div>
+                        <div class="key-wrapper">
+                            <div class="labels"><span class="label-shift">😘</span></div><button
+                                class="btn-pink winui-reveal" onclick="ac()"><span>AC</span></button>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="key-wrapper"><button class="btn-num winui-reveal"
+                                onclick="input('4')"><span>4</span></button></div>
+                        <div class="key-wrapper"><button class="btn-num winui-reveal"
+                                onclick="input('5')"><span>5</span></button></div>
+                        <div class="key-wrapper"><button class="btn-num winui-reveal"
+                                onclick="input('6')"><span>6</span></button></div>
+                        <div class="key-wrapper"><button class="btn-op winui-reveal"
+                                onclick="input('*')"><span>×</span></button></div>
+                        <div class="key-wrapper"><button class="btn-op winui-reveal"
+                                onclick="input('/')"><span>/</span></button></div>
+                    </div>
+
+                    <div class="row">
+                        <div class="key-wrapper">
+                            <div class="labels"><span class="label-shift">S-SUM</span></div><button
+                                class="btn-num winui-reveal" onclick="input('1', 'sum(')"><span>1</span></button>
+                        </div>
+                        <div class="key-wrapper">
+                            <div class="labels"><span class="label-shift">S-VAR</span></div><button
+                                class="btn-num winui-reveal" onclick="input('2', 'variance(')"><span>2</span></button>
+                        </div>
+                        <div class="key-wrapper">
+                            <div class="labels"></div><button class="btn-num winui-reveal"
+                                onclick="input('3')"><span>3</span></button>
+                        </div>
+                        <div class="key-wrapper"><button class="btn-op winui-reveal"
+                                onclick="input('+')"><span>+</span></button></div>
+                        <div class="key-wrapper"><button class="btn-op winui-reveal"
+                                onclick="input('-')"><span>-</span></button></div>
+                    </div>
+
+                    <div class="row">
+                        <div class="key-wrapper">
+                            <div class="labels"><span class="label-shift">Rnd</span></div><button
+                                class="btn-num winui-reveal" onclick="input('0', 'Rnd(')"><span>0</span></button>
+                        </div>
+                        <div class="key-wrapper">
+                            <div class="labels"><span class="label-shift">Ran#</span></div><button
+                                class="btn-num winui-reveal" onclick="input('.', 'Ran#')"><span>.</span></button>
+                        </div>
+                        <div class="key-wrapper">
+                            <div class="labels"><span class="label-shift">π</span></div><button
+                                class="btn-op winui-reveal" onclick="input('E', 'pi')"><span>×10ˣ</span></button>
+                        </div>
+                        <div class="key-wrapper">
+                            <div class="labels"><span class="label-shift">DRG▶</span></div><button
+                                class="btn-op winui-reveal" onclick="input('Ans', 'toRad(')"><span>Ans</span></button>
+                        </div>
+                        <div class="key-wrapper">
+                            <div class="labels"><span class="label-shift">%</span></div><button
+                                class="btn-op winui-reveal"
+                                onclick="if(isShift){ input(null, '%'); } else { calculate(); }"><span>=</span></button>
+                        </div>
+                    </div>
                 </div>
+            </div>
+            <div class="side-toolbar">
+                <button class="tool-btn winui-reveal" onclick="toggleConversionMode('length', this)"
+                    title="Length (m ↔ ft)">
+                    <span style="font-size: 18px;">📏</span><span class="tool-label">LENGTH</span>
+                </button>
+                <button class="tool-btn winui-reveal" onclick="toggleConversionMode('mass', this)"
+                    title="Mass (kg ↔ lb)">
+                    <span style="font-size: 18px;">⚖️</span><span class="tool-label">MASS</span>
+                </button>
+                <button class="tool-btn winui-reveal" onclick="toggleConversionMode('temp', this)"
+                    title="Temperature (°C ↔ °F)">
+                    <span style="font-size: 18px;">🌡️</span><span class="tool-label">TEMP</span>
+                </button>
+                <button class="tool-btn winui-reveal" onclick="toggleConversionMode('energy', this)"
+                    title="Energy (J ↔ cal)">
+                    <span style="font-size: 18px;">⚡</span><span class="tool-label">ENERGY</span>
+                </button>
 
-            <div class="row">
-                <div class="key-wrapper"><div class="labels"><span class="label-shift">S-SUM</span></div><button class="btn-num winui-reveal" onclick="input('1', 'sum(')"><span>1</span></button></div>
-                <div class="key-wrapper"><div class="labels"><span class="label-shift">S-VAR</span></div><button class="btn-num winui-reveal" onclick="input('2', 'variance(')"><span>2</span></button></div>
-                <div class="key-wrapper"><div class="labels"></div><button class="btn-num winui-reveal" onclick="input('3')"><span>3</span></button></div>
-                <div class="key-wrapper"><button class="btn-op winui-reveal" onclick="input('+')"><span>+</span></button></div>
-                <div class="key-wrapper"><button class="btn-op winui-reveal" onclick="input('-')"><span>-</span></button></div>
+                <button class="tool-btn winui-reveal" onclick="toggleSolverMode(this)" title="Equation Solver">
+                    <span style="font-size: 18px;">𝓍</span><span class="tool-label">SOLVE</span>
+                </button>
+
+                <button class="tool-btn winui-reveal" onclick="toggleMatrixOverlay()" title="Matrix Workspace">
+                    <span style="font-size: 18px;"> [ ] </span><span class="tool-label">MATRIX</span>
+                </button>
             </div>
 
-            <div class="row">
-                <div class="key-wrapper"><div class="labels"><span class="label-shift">Rnd</span></div><button class="btn-num winui-reveal" onclick="input('0', 'Rnd(')"><span>0</span></button></div>
-                <div class="key-wrapper"><div class="labels"><span class="label-shift">Ran#</span></div><button class="btn-num winui-reveal" onclick="input('.', 'Ran#')"><span>.</span></button></div>
-                <div class="key-wrapper"><div class="labels"><span class="label-shift">π</span></div><button class="btn-op winui-reveal" onclick="input('E', 'pi')"><span>×10ˣ</span></button></div>
-                <div class="key-wrapper"><div class="labels"><span class="label-shift">DRG▶</span></div><button class="btn-op winui-reveal" onclick="input('Ans', 'toRad(')"><span>Ans</span></button></div>
-                <div class="key-wrapper"><div class="labels"><span class="label-shift">%</span></div><button class="btn-op winui-reveal" onclick="if(isShift){ input('%'); calculate(); } else { calculate(); }"><span>=</span></button></div>
+        </div>
+        <div class="decode-panel" id="decodePanel">
+            <div class="decode-header">SYSTEM DECODE</div>
+            <div id="decodeContent">Awaiting input...</div>
+        </div>
+
+    </main>
+
+    <!-- Commercial AdSense-Ready Slot (Strictly outside calculator keypad) -->
+    <aside class="ad-slot-wrapper" id="ad-banner-slot" aria-label="Advertisement Space">
+        <!-- Replace with your Google AdSense <ins class="adsbygoogle"> unit when live -->
+    </aside>
+
+    <footer class="site-footer">
+        <div class="site-footer-links">
+            <button type="button" class="footer-link" onclick="openSiteDialog('dialog-tools')">Scientific Tools</button>
+            <button type="button" class="footer-link" onclick="openSiteDialog('dialog-help')">Documentation</button>
+            <button type="button" class="footer-link" onclick="openSiteDialog('dialog-settings')">Settings</button>
+            <button type="button" class="footer-link" onclick="openSiteDialog('dialog-about')">About</button>
+            <button type="button" class="footer-link" onclick="openSiteDialog('dialog-privacy')">Privacy Policy</button>
+            <button type="button" class="footer-link" onclick="openSiteDialog('dialog-terms')">Terms of Service</button>
+            <button type="button" class="footer-link" onclick="openSiteDialog('dialog-contact')">Contact</button>
+        </div>
+        <div class="site-footer-meta">
+            <span>Scientific Calculator 3.0 · Offline-First PWA</span>
+        </div>
+    </footer>
+
+    <!-- Native Accessible Dialogs -->
+    <dialog id="dialog-tools" class="site-dialog" closedby="any" aria-labelledby="dialog-tools-title">
+        <div class="site-dialog-header">
+            <h1 id="dialog-tools-title">Scientific Tools &amp; Modules</h1>
+            <button type="button" class="site-dialog-close" onclick="closeSiteDialog('dialog-tools')"
+                aria-label="Close">&times;</button>
+        </div>
+        <div class="site-dialog-body">
+            <p>All tools run 100% locally and offline inside your browser—no account required.</p>
+            <div class="tools-grid">
+                <div class="tool-info-card">
+                    <h3>Matrix Workspace (3×3)</h3>
+                    <p>Compute determinants, inverses, and A × B matrix multiplication with fractional precision.</p>
+                    <button type="button" class="btn-side"
+                        onclick="closeSiteDialog('dialog-tools'); if(!isMatrixOverlayActive) toggleMatrixOverlay();">Open
+                        Matrix</button>
+                </div>
+                <div class="tool-info-card">
+                    <h3>Live Equation Solver</h3>
+                    <p>Solves linear and quadratic equations (including complex roots) in real time as you type.</p>
+                    <button type="button" class="btn-side"
+                        onclick="closeSiteDialog('dialog-tools'); document.querySelector('[onclick*=toggleSolverMode]').click();">Toggle
+                        Solver</button>
+                </div>
+                <div class="tool-info-card">
+                    <h3>Hologram 2D Plotter</h3>
+                    <p>Plot any function of <code>x</code> (e.g. <code>sin(x)</code>, <code>x^2 - 4</code>) on the
+                        glowing hologram canvas.</p>
+                </div>
+                <div class="tool-info-card">
+                    <h3>Decode &amp; Derivatives</h3>
+                    <p>Click <strong>DEC</strong> to inspect parser output, algebraic simplification, and symbolic
+                        <code>d/dx</code> derivative.
+                    </p>
+                </div>
+                <div class="tool-info-card">
+                    <h3>Unit Converters</h3>
+                    <p>Real-time Length (m↔ft), Mass (kg↔lb), Temperature (°C↔°F), and Energy (J↔cal) conversions.</p>
+                </div>
+                <div class="tool-info-card">
+                    <h3>S-V.P.A.M. Memory</h3>
+                    <p>Store and recall variables <code>A–F, X, Y, M</code> with <code>STO</code>/<code>RCL</code>,
+                        <code>M+</code>/<code>M-</code>, <code>Ans</code>, and Macros <code>M1–M3</code>.
+                    </p>
+                </div>
             </div>
         </div>
-    </div>
+    </dialog>
 
-    <div class="decode-panel" id="decodePanel">
-        <div class="decode-header">SYSTEM DECODE</div>
-        <div id="decodeContent">Awaiting input...</div>
-    </div>
-</div>
+    <dialog id="dialog-settings" class="site-dialog" closedby="any" aria-labelledby="dialog-settings-title">
+        <div class="site-dialog-header">
+            <h1 id="dialog-settings-title">Calculator Settings</h1>
+            <button type="button" class="site-dialog-close" onclick="closeSiteDialog('dialog-settings')"
+                aria-label="Close">&times;</button>
+        </div>
+        <div class="site-dialog-body">
+            <div class="setting-row">
+                <div>
+                    <strong>Theme Preference</strong>
+                    <div class="setting-desc">Follow your OS appearance automatically or pin Dark/Light mode.</div>
+                </div>
+                <select id="setting-theme-select" onchange="setThemePreference(this.value)">
+                    <option value="system">System (Auto)</option>
+                    <option value="dark">Dark</option>
+                    <option value="light">Soft-Matte Light</option>
+                </select>
+            </div>
+            <div class="setting-row">
+                <div>
+                    <strong>Reduced Motion</strong>
+                    <div class="setting-desc">Minimize non-essential animations while preserving clarity.</div>
+                </div>
+                <input type="checkbox" id="setting-reduced-motion" onchange="setReducedMotion(this.checked)">
+            </div>
+            <div class="setting-row">
+                <div>
+                    <strong>Calculation History</strong>
+                    <div class="setting-desc">Export your saved calculations or clear local storage.</div>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn-side" style="width:auto; padding:8px 12px;"
+                        onclick="exportHistory('json')">Export JSON</button>
+                    <button type="button" class="btn-side" style="width:auto; padding:8px 12px;"
+                        onclick="exportHistory('csv')">Export CSV</button>
+                    <button type="button" class="btn-side red" style="width:auto; padding:8px 12px;"
+                        onclick="clearAllHistory()">Clear History</button>
+                </div>
+            </div>
+        </div>
+    </dialog>
 
-<script type="module" src="main.js"></script>
+    <dialog id="dialog-help" class="site-dialog guide-dialog" closedby="any" aria-labelledby="dialog-help-title">
+        <div class="site-dialog-header">
+            <div class="guide-header-left">
+                <h1 id="dialog-help-title">CALKU 3.0 — Documentation &amp; User Guide</h1>
+                <span class="guide-version-pill">v3.0 · S-V.P.A.M.</span>
+            </div>
+            <button type="button" class="site-dialog-close" onclick="closeSiteDialog('dialog-help')"
+                aria-label="Close">&times;</button>
+        </div>
+        <div class="guide-portal">
+            <div class="guide-mobile-bar">
+                <button type="button" class="guide-mobile-toc-btn" id="guide-mobile-toc-btn"
+                    onclick="toggleGuideMobileNav()" aria-expanded="false" aria-controls="guide-sidebar">
+                    <span>Guide Sections</span>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </button>
+            </div>
+            <aside class="guide-sidebar" id="guide-sidebar" aria-label="Guide Navigation">
+                <div class="guide-search-wrap">
+                    <input type="search" id="guide-search-input" class="guide-search-input"
+                        placeholder="Search guide topics..." oninput="guideFilterSections(this.value)"
+                        aria-label="Search guide topics">
+                </div>
+                <nav class="guide-nav-list" id="guide-nav-list">
+                    <button type="button" class="guide-nav-item is-active" data-target="guide-welcome"
+                        onclick="guideSelectSection('guide-welcome')">Welcome to CALKU</button>
+                    <button type="button" class="guide-nav-item" data-target="guide-start"
+                        onclick="guideSelectSection('guide-start')">Getting Started</button>
+                    <button type="button" class="guide-nav-item" data-target="guide-layout"
+                        onclick="guideSelectSection('guide-layout')">Calculator Layout &amp; Controls</button>
+                    <button type="button" class="guide-nav-item" data-target="guide-basic"
+                        onclick="guideSelectSection('guide-basic')">Basic Calculations</button>
+                    <button type="button" class="guide-nav-item" data-target="guide-sci"
+                        onclick="guideSelectSection('guide-sci')">Scientific Functions</button>
+                    <button type="button" class="guide-nav-item" data-target="guide-shift-alpha"
+                        onclick="guideSelectSection('guide-shift-alpha')">SHIFT &amp; ALPHA Functions</button>
+                    <button type="button" class="guide-nav-item" data-target="guide-memory"
+                        onclick="guideSelectSection('guide-memory')">Memory Functions</button>
+                    <button type="button" class="guide-nav-item" data-target="guide-matrix"
+                        onclick="guideSelectSection('guide-matrix')">Matrix Operations</button>
+                    <button type="button" class="guide-nav-item" data-target="guide-plot"
+                        onclick="guideSelectSection('guide-plot')">Graphing / PLOT</button>
+                    <button type="button" class="guide-nav-item" data-target="guide-kbd"
+                        onclick="guideSelectSection('guide-kbd')">Keyboard &amp; Touch Controls</button>
+                    <button type="button" class="guide-nav-item" data-target="guide-themes"
+                        onclick="guideSelectSection('guide-themes')">Themes &amp; Display Settings</button>
+                    <button type="button" class="guide-nav-item" data-target="guide-history"
+                        onclick="guideSelectSection('guide-history')">History &amp; Recovery</button>
+                    <button type="button" class="guide-nav-item" data-target="guide-mobile"
+                        onclick="guideSelectSection('guide-mobile')">Fullscreen &amp; Mobile Usage</button>
+                    <button type="button" class="guide-nav-item" data-target="guide-faq"
+                        onclick="guideSelectSection('guide-faq')">Frequently Asked Questions</button>
+                    <button type="button" class="guide-nav-item" data-target="guide-troubleshoot"
+                        onclick="guideSelectSection('guide-troubleshoot')">Troubleshooting</button>
+                </nav>
+            </aside>
+            <div class="guide-content" id="guide-content">
+                <div id="guide-empty-state" class="guide-empty-state" hidden>
+                    No guide sections match your search. Try keywords like <code>matrix</code>, <code>plot</code>,
+                    <code>shift</code>, or <code>history</code>.
+                </div>
+
+                <section id="guide-welcome" class="guide-section">
+                    <h2>Welcome to CALKU</h2>
+                    <p><strong>CALKU Scientific Calculator 3.0</strong> is an offline-first S-V.P.A.M. scientific
+                        computing workspace powered by Math.js. It combines classic scientific key ergonomics with
+                        inline Matrix (up to 8×8), interactive 2D PLOT graphing, unit converters, and persistent History
+                        recovery.</p>
+                    <div class="guide-callout info">
+                        <strong>Angle Mode:</strong> Trigonometric functions (<code>sin</code>, <code>cos</code>,
+                        <code>tan</code> and their inverses) operate in <strong>Degrees</strong> by default.
+                    </div>
+                </section>
+
+                <section id="guide-start" class="guide-section">
+                    <h2>Getting Started</h2>
+                    <p>Tap keys directly on the calculator keypad or use a physical keyboard. The Mini Display shows
+                        your active expression at the top and the live/calculated answer at the bottom right.</p>
+                    <div class="guide-example">
+                        <span class="guide-example-label">Quick Example</span>
+                        <code class="guide-math">200 + 10% = 220</code>
+                        <span class="guide-example-note">Press <kbd class="guide-kbd">2</kbd><kbd
+                                class="guide-kbd">0</kbd><kbd class="guide-kbd">0</kbd> <kbd class="guide-kbd">+</kbd>
+                            <kbd class="guide-kbd">1</kbd><kbd class="guide-kbd">0</kbd> <kbd
+                                class="guide-kbd is-shift">SHIFT</kbd> <kbd class="guide-kbd">=</kbd> then <kbd
+                                class="guide-kbd">=</kbd>.</span>
+                    </div>
+                </section>
+
+                <section id="guide-layout" class="guide-section">
+                    <h2>Calculator Layout &amp; Controls</h2>
+                    <ul class="guide-bullets">
+                        <li><strong>Top Brand Bar:</strong> Hamburger menu (<kbd class="guide-kbd">≡</kbd>) opens
+                            History &amp; Quick Guide; <kbd class="guide-kbd">3.0</kbd> toggles Dark/Light theme; expand
+                            icon toggles Fullscreen.</li>
+                        <li><strong>Mini Display:</strong> Shows <code>MATH</code>, <code>S</code> (SHIFT),
+                            <code>A</code> (ALPHA), active tool indicators, expression input, and result.
+                        </li>
+                        <li><strong>Utility &amp; Control Row:</strong> <kbd class="guide-kbd">M1</kbd>–<kbd
+                                class="guide-kbd">M3</kbd> macros, <kbd class="guide-kbd">PLOT</kbd>, <kbd
+                                class="guide-kbd">DEC</kbd>, <kbd class="guide-kbd is-shift">S</kbd>, <kbd
+                                class="guide-kbd is-alpha">A</kbd>, 4-way D-Pad, <kbd class="guide-kbd">MODE</kbd>, and
+                            <kbd class="guide-kbd">ON</kbd>.
+                        </li>
+                        <li><strong>Side Toolbar:</strong> Quick access to <code>LEN</code>, <code>MASS</code>,
+                            <code>TEMP</code>, <code>NRG</code> converters, Equation <code>SOLVE</code>, and
+                            <code>MATRIX</code>.
+                        </li>
+                    </ul>
+                </section>
+
+                <section id="guide-basic" class="guide-section">
+                    <h2>Basic Calculations</h2>
+                    <p>Supports chained arithmetic, nested parentheses, implicit multiplication (<code
+                            class="guide-math">2(3+4) = 14</code>), percentages, and <kbd class="guide-kbd">Ans</kbd>
+                        recall of the previous valid result.</p>
+                    <ul class="guide-bullets">
+                        <li><kbd class="guide-kbd">DEL</kbd> removes the character before the cursor.</li>
+                        <li><kbd class="guide-kbd">AC</kbd> clears the current expression and resets the display.</li>
+                        <li><kbd class="guide-kbd">S⇔D</kbd> toggles between decimal and exact fraction output (e.g.,
+                            <code class="guide-math">0.25 ⇔ 1/4</code>).
+                        </li>
+                    </ul>
+                </section>
+
+                <section id="guide-sci" class="guide-section">
+                    <h2>Scientific Functions</h2>
+                    <ul class="guide-bullets">
+                        <li><strong>Trigonometry:</strong> <code>sin</code>, <code>cos</code>, <code>tan</code>,
+                            inverses (<kbd class="guide-kbd is-shift">SHIFT</kbd> + trig), and <kbd
+                                class="guide-kbd">hyp</kbd> hyperbolic modes.</li>
+                        <li><strong>Powers &amp; Roots:</strong> <code>x²</code>, <code>x³</code>, <code>^</code>,
+                            <code>√</code>, <code>³√</code>, <code>ˣ√</code>, <code>x⁻¹</code>, and factorial
+                            <code>x!</code>.
+                        </li>
+                        <li><strong>Logarithms:</strong> <code>log</code> (base 10), <code>ln</code> (natural log),
+                            <code>10ˣ</code>, and <code>eˣ</code>.
+                        </li>
+                        <li><strong>Combinatorics &amp; Stats:</strong> <code>nCr</code>, <code>nPr</code>,
+                            <code>sum(a,b,c)</code> (<kbd class="guide-kbd is-shift">SHIFT</kbd>+<kbd
+                                class="guide-kbd">1</kbd>), and <code>variance(a,b,c)</code> (<kbd
+                                class="guide-kbd is-shift">SHIFT</kbd>+<kbd class="guide-kbd">2</kbd>).
+                        </li>
+                    </ul>
+                </section>
+
+                <section id="guide-shift-alpha" class="guide-section">
+                    <h2>SHIFT &amp; ALPHA Functions</h2>
+                    <p>Secondary labels above keys are color-coded: <span class="hl-yel">yellow</span> for <kbd
+                            class="guide-kbd is-shift">SHIFT</kbd> and <span class="hl-red">red</span> for <kbd
+                            class="guide-kbd is-alpha">ALPHA</kbd>. Both modes automatically deactivate after one
+                        selection.</p>
+                    <ul class="guide-bullets">
+                        <li><kbd class="guide-kbd is-shift">SHIFT</kbd> + <kbd class="guide-kbd">=</kbd> inserts
+                            <code>%</code> without immediately evaluating.
+                        </li>
+                        <li><kbd class="guide-kbd is-shift">SHIFT</kbd> + <kbd class="guide-kbd">DEL</kbd>
+                            (<code>INS</code>) toggles Insert / Overwrite cursor mode.</li>
+                        <li><kbd class="guide-kbd is-alpha">ALPHA</kbd> + variable key inserts variables
+                            <code>A–F</code>, <code>X</code>, <code>Y</code>, <code>M</code>.
+                        </li>
+                    </ul>
+                </section>
+
+                <section id="guide-memory" class="guide-section">
+                    <h2>Memory Functions</h2>
+                    <ul class="guide-bullets">
+                        <li><strong>Variables (STO / RCL):</strong> Press <kbd class="guide-kbd is-shift">SHIFT</kbd> +
+                            <kbd class="guide-kbd">RCL</kbd> (<code>STO</code>) then a variable key to store; press <kbd
+                                class="guide-kbd">RCL</kbd> + variable key to recall.
+                        </li>
+                        <li><strong>M+ / M-:</strong> Adds or subtracts the current value from memory <code>M</code>.
+                        </li>
+                        <li><strong>Macros (M1–M3):</strong> Press <kbd class="guide-kbd is-shift">SHIFT</kbd> + <kbd
+                                class="guide-kbd">M1</kbd> to save the current expression; tap <kbd
+                                class="guide-kbd">M1</kbd> to load it.</li>
+                        <li><strong>Clear Memory:</strong> Press <kbd class="guide-kbd is-shift">SHIFT</kbd> + <kbd
+                                class="guide-kbd">MODE</kbd> (<code>CLR</code>) to reset all variables and macros.</li>
+                    </ul>
+                </section>
+
+                <section id="guide-matrix" class="guide-section">
+                    <h2>Matrix Operations</h2>
+                    <p>Tap <kbd class="guide-kbd">MATRIX</kbd> in the side toolbar to convert the Mini Display into the
+                        inline Matrix workspace supporting dimensions from <strong>1×1 up to 8×8</strong>.</p>
+                    <ul class="guide-bullets">
+                        <li><strong>Dimensions:</strong> Tap <code>Rows</code> or <code>Cols</code> and enter digits
+                            using the calculator keypad (native keyboard stays suppressed).</li>
+                        <li><strong>Cell Editing:</strong> Tap any cell to place the cursor between digits and edit with
+                            the keypad or optional <kbd class="guide-kbd">⌨</kbd> keyboard button.</li>
+                        <li><strong>Operations:</strong> Switch between <code>Matrix A</code>, <code>Matrix B</code>,
+                            and <code>Matrix Ans</code> via the custom dropdown, then tap <kbd class="guide-kbd">A ×
+                                B</kbd>, <kbd class="guide-kbd">Det</kbd>, <kbd class="guide-kbd">Inv</kbd>, or <kbd
+                                class="guide-kbd">Insert Screen</kbd>.</li>
+                    </ul>
+                </section>
+
+                <section id="guide-plot" class="guide-section">
+                    <h2>Graphing / PLOT</h2>
+                    <p>Tap <kbd class="guide-kbd">PLOT</kbd> to open the inline graphing workspace and plot one or
+                        multiple equations in <code>x</code> (e.g., <code class="guide-math">x^2</code>, <code
+                            class="guide-math">sin(x)</code>).</p>
+                    <ul class="guide-bullets">
+                        <li><strong>Touch Gestures:</strong> Pinch out/in with two fingers to zoom around the pinch
+                            midpoint; drag with one finger to pan.</li>
+                        <li><strong>Full / Small View:</strong> Tap <kbd class="guide-kbd">Full</kbd> in the PLOT header
+                            to expand the graph across the screen, and <kbd class="guide-kbd">Small</kbd> to return to
+                            the compact keypad view.</li>
+                        <li><strong>Reset vs Clear:</strong> <kbd class="guide-kbd">Reset</kbd> restores the default
+                            <code>[-10, 10]</code> viewport while keeping curves; <kbd class="guide-kbd">Clear</kbd>
+                            clears entered equations while keeping the plotted graph and viewport.
+                        </li>
+                    </ul>
+                </section>
+
+                <section id="guide-kbd" class="guide-section">
+                    <h2>Keyboard &amp; Touch Controls</h2>
+                    <p>On mobile devices, tapping calculator displays places a custom touch caret without forcing the
+                        phone's keyboard open. Tap the compact <kbd class="guide-kbd">⌨</kbd> button whenever you want
+                        to toggle the native phone keyboard.</p>
+                    <ul class="guide-bullets">
+                        <li><kbd class="guide-kbd">Enter</kbd> or <kbd class="guide-kbd">=</kbd>: Evaluate (or advance
+                            Matrix cell).</li>
+                        <li><kbd class="guide-kbd">Shift</kbd>+<kbd class="guide-kbd">Enter</kbd> / <kbd
+                                class="guide-kbd">Alt</kbd>+<kbd class="guide-kbd">Enter</kbd>: Matrix Determinant /
+                            Inverse.</li>
+                        <li><kbd class="guide-kbd">Esc</kbd>: All Clear (<kbd class="guide-kbd">AC</kbd>) &nbsp;|&nbsp;
+                            <kbd class="guide-kbd">Backspace</kbd>: Delete (<kbd class="guide-kbd">DEL</kbd>).
+                        </li>
+                        <li><kbd class="guide-kbd">Ctrl</kbd>+<kbd class="guide-kbd">M</kbd>: Toggle Matrix
+                            &nbsp;|&nbsp; <kbd class="guide-kbd">s</kbd>/<kbd class="guide-kbd">c</kbd>/<kbd
+                                class="guide-kbd">t</kbd>/<kbd class="guide-kbd">p</kbd>: <code>sin(</code>,
+                            <code>cos(</code>, <code>tan(</code>, <code>Pol(</code>.
+                        </li>
+                    </ul>
+                </section>
+
+                <section id="guide-themes" class="guide-section">
+                    <h2>Themes &amp; Display Settings</h2>
+                    <p>Tap <kbd class="guide-kbd">3.0</kbd> in the calculator brand bar to switch between
+                        <strong>Midnight Navy Dark Mode</strong> and <strong>Clean Cool-White Light Mode</strong>. Your
+                        theme preference is saved automatically across sessions.
+                    </p>
+                </section>
+
+                <section id="guide-history" class="guide-section">
+                    <h2>History &amp; Calculation Recovery</h2>
+                    <p>Open the sidebar (<kbd class="guide-kbd">≡</kbd>) to browse saved calculations. Tapping <kbd
+                            class="guide-kbd">SELECT</kbd> closes the panel and restores the calculation automatically:
+                    </p>
+                    <ul class="guide-bullets">
+                        <li><strong>Normal &amp; Scientific:</strong> Restores both the expression and its answer on the
+                            Mini Display.</li>
+                        <li><strong>Matrix:</strong> Opens Matrix mode and restores the original <code>A</code>,
+                            <code>B</code>, and <code>Ans</code> grids with exact dimensions.
+                        </li>
+                        <li><strong>PLOT:</strong> Opens PLOT mode, restores all plotted equations, and redraws the
+                            graph.</li>
+                    </ul>
+                </section>
+
+                <section id="guide-mobile" class="guide-section">
+                    <h2>Fullscreen &amp; Mobile Usage</h2>
+                    <p>CALKU fits mobile viewports edge-to-edge with safe-area padding and supports installation as a
+                        standalone PWA. Tap the top-right expand button to enter or exit native Fullscreen mode.</p>
+                </section>
+
+                <section id="guide-faq" class="guide-section">
+                    <h2>Frequently Asked Questions</h2>
+                    <ul class="guide-bullets">
+                        <li><strong>Why does <code>sin(30)</code> return <code>0.5</code>?</strong> CALKU operates in
+                            Degrees by default.</li>
+                        <li><strong>How do I type fractions?</strong> Use division (<code>1/3</code>) and toggle with
+                            <kbd class="guide-kbd">S⇔D</kbd>.
+                        </li>
+                        <li><strong>Can I use the calculator offline?</strong> Yes, the Service Worker caches core
+                            assets for offline use.</li>
+                    </ul>
+                </section>
+
+                <section id="guide-troubleshoot" class="guide-section">
+                    <h2>Troubleshooting</h2>
+                    <div class="guide-callout warn">
+                        <strong>Seeing an outdated layout or cached behavior?</strong> Perform a hard refresh (<kbd
+                            class="guide-kbd">Ctrl</kbd>+<kbd class="guide-kbd">Shift</kbd>+<kbd
+                            class="guide-kbd">R</kbd> on desktop) or clear site data so the latest Service Worker
+                        version activates.
+                    </div>
+                    <ul class="guide-bullets">
+                        <li><strong>Dimension ERROR in Matrix:</strong> Ensure <code>A cols = B rows</code> for
+                            <code>A × B</code>, and square matrices for <code>Det</code> / <code>Inv</code>.
+                        </li>
+                        <li><strong>Syntax ERROR:</strong> Check for unmatched parentheses or trailing operators.</li>
+                    </ul>
+                </section>
+
+                <button type="button" class="guide-back-top" id="guide-back-top" onclick="guideScrollTop()" hidden>
+                    ↑ Back to Top
+                </button>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog id="dialog-auth" class="site-dialog auth-dialog" closedby="any" aria-labelledby="auth-dialog-title">
+        <div class="auth-glow-orb" aria-hidden="true"></div>
+        <button type="button" class="site-dialog-close auth-close-btn" onclick="closeSiteDialog('dialog-auth')"
+            aria-label="Close">&times;</button>
+
+        <div class="auth-card-inner">
+            <div class="auth-brand-row">
+                <span class="auth-logo-mark" aria-hidden="true">U</span>
+                <div class="auth-brand-text">
+                    <span class="auth-brand-title">CALKU</span>
+                    <span class="auth-brand-sub">Scientific Calculator 3.0</span>
+                </div>
+            </div>
+
+            <div id="auth-feedback" class="auth-feedback" role="alert" hidden></div>
+
+            <!-- SIGN IN VIEW -->
+            <form id="auth-view-login" class="auth-form" onsubmit="handleAuthLogin(event)" novalidate>
+                <div class="auth-heading-group">
+                    <h1 id="auth-dialog-title" class="auth-title">Welcome Back</h1>
+                    <p class="auth-subtitle">Sign in to continue your experience.</p>
+                </div>
+
+                <label class="auth-field">
+                    <span class="auth-label">Email Address</span>
+                    <input type="email" id="auth-login-email" class="auth-input" placeholder="you@example.com"
+                        autocomplete="email" required>
+                </label>
+
+                <label class="auth-field">
+                    <span class="auth-label">Password</span>
+                    <div class="auth-pwd-wrap">
+                        <input type="password" id="auth-login-password" class="auth-input"
+                            placeholder="Enter your password" autocomplete="current-password" required>
+                        <button type="button" class="auth-eye-btn" onclick="toggleAuthPwd('auth-login-password', this)"
+                            aria-label="Show password" aria-pressed="false">Show</button>
+                    </div>
+                </label>
+
+                <div class="auth-row-between">
+                    <label class="auth-check-label">
+                        <input type="checkbox" id="auth-remember-me" checked>
+                        <span>Remember Me</span>
+                    </label>
+                    <button type="button" class="auth-link-btn" onclick="switchAuthView('forgot')">Forgot
+                        Password?</button>
+                </div>
+
+                <button type="submit" class="auth-submit-btn" id="auth-login-submit">Sign In</button>
+
+                <div class="auth-footer-switch">
+                    <span>New to CALKU?</span>
+                    <button type="button" class="auth-link-btn" onclick="switchAuthView('register')">Create
+                        Account</button>
+                </div>
+            </form>
+
+            <!-- REGISTRATION VIEW -->
+            <form id="auth-view-register" class="auth-form" onsubmit="handleAuthRegister(event)" novalidate hidden>
+                <div class="auth-heading-group">
+                    <h2 class="auth-title">Create Account</h2>
+                    <p class="auth-subtitle">Set up your CALKU profile &amp; synced history.</p>
+                </div>
+
+                <label class="auth-field">
+                    <span class="auth-label">Display Name</span>
+                    <input type="text" id="auth-reg-name" class="auth-input" placeholder="Your name"
+                        autocomplete="name">
+                </label>
+
+                <label class="auth-field">
+                    <span class="auth-label">Email Address</span>
+                    <input type="email" id="auth-reg-email" class="auth-input" placeholder="you@example.com"
+                        autocomplete="email" required>
+                </label>
+
+                <label class="auth-field">
+                    <span class="auth-label">Password</span>
+                    <div class="auth-pwd-wrap">
+                        <input type="password" id="auth-reg-password" class="auth-input"
+                            placeholder="At least 6 characters" autocomplete="new-password" required>
+                        <button type="button" class="auth-eye-btn" onclick="toggleAuthPwd('auth-reg-password', this)"
+                            aria-label="Show password" aria-pressed="false">Show</button>
+                    </div>
+                </label>
+
+                <label class="auth-field">
+                    <span class="auth-label">Confirm Password</span>
+                    <div class="auth-pwd-wrap">
+                        <input type="password" id="auth-reg-confirm" class="auth-input" placeholder="Re-enter password"
+                            autocomplete="new-password" required>
+                        <button type="button" class="auth-eye-btn" onclick="toggleAuthPwd('auth-reg-confirm', this)"
+                            aria-label="Show password" aria-pressed="false">Show</button>
+                    </div>
+                </label>
+
+                <button type="submit" class="auth-submit-btn">Create Account</button>
+
+                <div class="auth-footer-switch">
+                    <span>Already have an account?</span>
+                    <button type="button" class="auth-link-btn" onclick="switchAuthView('login')">Sign In</button>
+                </div>
+            </form>
+
+            <!-- FORGOT PASSWORD VIEW -->
+            <form id="auth-view-forgot" class="auth-form" onsubmit="handleAuthForgot(event)" novalidate hidden>
+                <div class="auth-heading-group">
+                    <h2 class="auth-title">Forgot Password</h2>
+                    <p class="auth-subtitle">Enter your email to reset your local profile password.</p>
+                </div>
+
+                <label class="auth-field">
+                    <span class="auth-label">Email Address</span>
+                    <input type="email" id="auth-forgot-email" class="auth-input" placeholder="you@example.com"
+                        autocomplete="email" required>
+                </label>
+
+                <button type="submit" class="auth-submit-btn">Continue to Reset</button>
+
+                <div class="auth-footer-switch">
+                    <button type="button" class="auth-link-btn" onclick="switchAuthView('login')">Back to Sign
+                        In</button>
+                </div>
+            </form>
+
+            <!-- RESET PASSWORD VIEW -->
+            <form id="auth-view-reset" class="auth-form" onsubmit="handleAuthReset(event)" novalidate hidden>
+                <div class="auth-heading-group">
+                    <h2 class="auth-title">Reset Password</h2>
+                    <p class="auth-subtitle">Choose a new password for your CALKU profile.</p>
+                </div>
+
+                <label class="auth-field">
+                    <span class="auth-label">New Password</span>
+                    <div class="auth-pwd-wrap">
+                        <input type="password" id="auth-reset-password" class="auth-input"
+                            placeholder="At least 6 characters" autocomplete="new-password" required>
+                        <button type="button" class="auth-eye-btn" onclick="toggleAuthPwd('auth-reset-password', this)"
+                            aria-label="Show password" aria-pressed="false">Show</button>
+                    </div>
+                </label>
+
+                <label class="auth-field">
+                    <span class="auth-label">Confirm New Password</span>
+                    <div class="auth-pwd-wrap">
+                        <input type="password" id="auth-reset-confirm" class="auth-input"
+                            placeholder="Re-enter new password" autocomplete="new-password" required>
+                        <button type="button" class="auth-eye-btn" onclick="toggleAuthPwd('auth-reset-confirm', this)"
+                            aria-label="Show password" aria-pressed="false">Show</button>
+                    </div>
+                </label>
+
+                <button type="submit" class="auth-submit-btn">Update Password</button>
+
+                <div class="auth-footer-switch">
+                    <button type="button" class="auth-link-btn" onclick="switchAuthView('login')">Back to Sign
+                        In</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+    <dialog id="dialog-about" class="site-dialog" closedby="any" aria-labelledby="dialog-about-title">
+        <div class="site-dialog-header">
+            <h1 id="dialog-about-title">About Calculator 3.0</h1>
+            <button type="button" class="site-dialog-close" onclick="closeSiteDialog('dialog-about')"
+                aria-label="Close">&times;</button>
+        </div>
+        <div class="site-dialog-body">
+            <p><strong>Scientific Calculator 3.0 (.1.0)</strong> is a high-precision, offline-first
+                scientific computing web application designed for students, engineers, and researchers.</p>
+            <p>Built on a custom degree-locked S-V.P.A.M. mathematical engine powered by Math.js, it combines authentic
+                scientific keypad ergonomics with a 3×3 Matrix Workspace, live linear/quadratic Equation Solver, 2D
+                Hologram Function Plotter, symbolic derivative decoder, and real-time unit converters.</p>
+        </div>
+    </dialog>
+
+    <dialog id="dialog-privacy" class="site-dialog" closedby="any" aria-labelledby="dialog-privacy-title">
+        <div class="site-dialog-header">
+            <h1 id="dialog-privacy-title">Privacy Policy</h1>
+            <button type="button" class="site-dialog-close" onclick="closeSiteDialog('dialog-privacy')"
+                aria-label="Close">&times;</button>
+        </div>
+        <div class="site-dialog-body">
+            <p><strong>Local-First Processing:</strong> All mathematical calculations, matrices, graphs, and equation
+                solving run exclusively inside your browser. Your expressions and calculation history are stored locally
+                in your browser's <code>localStorage</code> and are never transmitted to our servers.</p>
+            <p><strong>Optional Advertising:</strong> If Google AdSense is enabled on this site, third-party vendors may
+                use cookies to serve ads based on prior visits. You can manage your cookie preferences or opt out of
+                personalized advertising via Google Ads Settings.</p>
+            <p><strong>Data Control:</strong> You can export or permanently delete your local history and profile data
+                at any time from the Sidebar or Settings dialog.</p>
+        </div>
+    </dialog>
+
+    <dialog id="dialog-terms" class="site-dialog" closedby="any" aria-labelledby="dialog-terms-title">
+        <div class="site-dialog-header">
+            <h1 id="dialog-terms-title">Terms of Service</h1>
+            <button type="button" class="site-dialog-close" onclick="closeSiteDialog('dialog-terms')"
+                aria-label="Close">&times;</button>
+        </div>
+        <div class="site-dialog-body">
+            <p>Scientific Calculator 3.0 is provided "as is" for educational, engineering, and general
+                computational use.</p>
+            <p>While every effort is made to ensure numerical accuracy (with degree-locked trigonometry and 12-digit
+                precision), users should independently verify mission-critical engineering, financial, or medical
+                calculations.</p>
+        </div>
+    </dialog>
+
+    <dialog id="dialog-contact" class="site-dialog" closedby="any" aria-labelledby="dialog-contact-title">
+        <div class="site-dialog-header">
+            <h1 id="dialog-contact-title">Contact &amp; Support</h1>
+            <button type="button" class="site-dialog-close" onclick="closeSiteDialog('dialog-contact')"
+                aria-label="Close">&times;</button>
+        </div>
+        <div class="site-dialog-body">
+            <p>Have a bug report, feature suggestion, or commercial inquiry regarding Scientific Calculator
+                3.0?</p>
+            <p>Email: <a href="mailto:cec252936.it.cec@cgc.edu.in" style="color: var(--accent-cyan);">hi</a></p>
+            <p>For offline troubleshooting, open <strong>Settings</strong> to export your calculation history or reset
+                local cache.</p>
+        </div>
+    </dialog>
+
+    <script src="src/scripts/main.js" defer></script>
+    <script src="src/scripts/solver.js" defer></script>
+
 </body>
+
 </html>
